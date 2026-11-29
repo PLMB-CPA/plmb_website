@@ -471,3 +471,20 @@ describe('single-reply mode (current backend)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('already has a sent reply');
   });
 });
+
+describe('F10 AC1 · each reply shows when it was added', () => {
+  const sentAt = '2026-11-19T20:00:00.000Z'; // Nov 20, 4:00 AM in Manila
+
+  it.each([
+    ['single reply', { ...base, isAnswered: true, reply: 'Hello', repliedAt: sentAt }],
+    ['conversation', { ...base, conversation: [{ _id: 'm1', sender: 'admin', message: 'Hello', sentAt }] }],
+  ])('%s: the history entry has the Manila timestamp', async (_mode, inquiry) => {
+    await renderDetail(inquiry);
+
+    const entry = screen.getByRole('listitem');
+    expect(entry).toHaveTextContent('Hello');
+    const time = entry.querySelector('time');
+    expect(time).toHaveAttribute('datetime', sentAt);
+    expect(time).toHaveTextContent(/11\/20\/2026/);
+  });
+});

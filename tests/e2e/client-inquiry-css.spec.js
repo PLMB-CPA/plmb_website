@@ -20,20 +20,20 @@ async function load(page, width) {
 const style = (page, sel, prop) => page.$eval(sel, (el, p) => getComputedStyle(el)[p], prop);
 
 for (const width of [320, 375, 768, 1280]) {
-  test(`long text does not cause horizontal scroll at ${width}px`, async ({ page }) => {
+  test(`F10 · long text does not cause horizontal scroll at ${width}px`, async ({ page }) => {
     await load(page, width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
 
-test('card header stacks on mobile and is a row on desktop', async ({ page }) => {
+test('F10 · card header stacks on mobile and is a row on desktop', async ({ page }) => {
   await load(page, 375);
   expect(await style(page, '.inquiry-card-header', 'flexDirection')).toBe('column');
   await load(page, 1280);
   expect(await style(page, '.inquiry-card-header', 'flexDirection')).toBe('row');
 });
 
-test('keeps line breaks in messages', async ({ page }) => {
+test('F10 · keeps line breaks in messages', async ({ page }) => {
   await load(page, 375);
   expect(await style(page, '.inquiry-message', 'whiteSpace')).toBe('pre-wrap');
 });
