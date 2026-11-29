@@ -2,8 +2,6 @@
 // Routes under test:
 //   admin : GET/POST /api/admin/remittances, PUT/DELETE /api/admin/remittances/:id
 //   client: GET /api/client/remittances
-// test.failing = a confirmed bug. It PASSES while the bug exists and turns RED the day the
-// bug is fixed. When that happens, change test.failing back to test.
 const request = require('supertest');
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');

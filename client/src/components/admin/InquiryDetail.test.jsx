@@ -48,8 +48,8 @@ beforeEach(() => {
 });
 
 describe('F03 AC2 · reply validation in the ui', () => {
-  // SITUATION: admin clicks send with an empty box or only spaces.
-  // CHECKS: error shown, NO request sent, button still usable.
+  // AC2: Given an admin viewing an inquiry, when the reply is empty or only spaces,
+  // then a message is shown and nothing is sent.
   it.each([['nothing', ''], ['only spaces', '   ']])('sending %s shows an error', async (_l, text) => {
     const user = userEvent.setup();
     await renderDetail(base);
@@ -61,6 +61,7 @@ describe('F03 AC2 · reply validation in the ui', () => {
     expect(sendBtn()).toBeEnabled();
   });
 
+  // AC2: over the limit is blocked with a message; exactly 10,000 is sent.
   it('10,001 characters is blocked, 10,000 is sent', async () => {
     const user = userEvent.setup();
     await renderDetail(base, () => respond({ inquiry: replied(5) }));
@@ -75,8 +76,7 @@ describe('F03 AC2 · reply validation in the ui', () => {
     await waitFor(() => expect(writes()).toHaveLength(1));
   });
 
-  // SITUATION: the server rejects the reply (email failed). 
-  // CHECKS: error shown, form stays.
+  // AC2: when the server rejects the request, show why and keep the typed reply.
   it('shows the server error and keeps the form', async () => {
     const user = userEvent.setup();
     await renderDetail(base, () => respond({ error: 'Unable to send reply. Please try again.' }, false));
@@ -87,6 +87,7 @@ describe('F03 AC2 · reply validation in the ui', () => {
     expect(box()).toHaveValue('Hello');   // the admin's text is not lost
   });
 
+  // AC1 failure case: server unreachable, so the admin is told.
   it('shows a network error when the server is unreachable', async () => {
     const user = userEvent.setup();
     await renderDetail(base, () => Promise.reject(new Error('offline')));
@@ -95,6 +96,7 @@ describe('F03 AC2 · reply validation in the ui', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server');
   });
 
+  // Supports AC1: prevents a double submit from the same form.
   it('disables the button while sending (stops double replies)', async () => {
     const user = userEvent.setup();
     await renderDetail(base, () => new Promise(() => {}));
@@ -105,9 +107,8 @@ describe('F03 AC2 · reply validation in the ui', () => {
 });
 
 describe('F03 AC1 · a valid reply and the response time', () => {
-  // SITUATION: admin sends a good reply. 
-  // CHECKS: the request is right (url, method, trimmed text),
-  // the success message shows, the form is replaced by the reply details with the response time.
+  // AC1: when a valid reply is submitted, it is sent trimmed, confirmed,
+  // and shown with its response time.
   it('sends the trimmed reply and shows the response time', async () => {
     const user = userEvent.setup();
     await renderDetail(base, () => respond({ inquiry: replied(150) }));
@@ -123,9 +124,7 @@ describe('F03 AC1 · a valid reply and the response time', () => {
     expect(screen.queryByLabelText('Reply to Client')).not.toBeInTheDocument();
   });
 
-  // SITUATION: opening an already replied inquiry. 
-  // CHECKS: no reply form, and the time is formatted correctly 
-  // at every boundary (0, 1, 59, 60, 61 minutes, null).
+  // Supports AC1: response time display for a replied inquiry.
   it.each([
     [null, 'Not available'], [0, 'Under 1 minute'], [1, '1 minute'], [45, '45 minutes'],
     [60, '1 hour'], [61, '1 hour 1 minute'], [150, '2 hours 30 minutes'],
@@ -194,6 +193,7 @@ const respondWithStatus = (status, data, ok = status >= 200 && status < 300) =>
   Promise.resolve({ ok, status, json: async () => data });
 
 describe('F10b AC1 · conversation history and follow-up replies', () => {
+  // AC1: an inquiry with no replies shows empty history and the reply form.
   it('shows empty reply history and keeps reply form visible when conversation array is empty', async () => {
     await renderDetail({
       ...base,
@@ -214,6 +214,8 @@ describe('F10b AC1 · conversation history and follow-up replies', () => {
     expect(box()).toBeInTheDocument();
   });
 
+  // AC1: replies appear in the conversation history with a follow-up added.
+  // Note: uses `conversation`, which the current Inquiry model does not have.
   it('displays existing conversation entries with timestamps and appends a follow-up reply', async () => {
     const user = userEvent.setup();
     const initialConversation = [
@@ -266,6 +268,7 @@ describe('F10b AC1 · conversation history and follow-up replies', () => {
 });
 
 describe('F10b AC2 · input limits and user-friendly errors', () => {
+  // AC2: show the input limit and the server's validation message without losing text.
   it('updates live character count and displays server validation errors without losing text', async () => {
     const user = userEvent.setup();
     await renderDetail(
@@ -283,6 +286,7 @@ describe('F10b AC2 · input limits and user-friendly errors', () => {
     expect(box()).toHaveValue('Draft message');
   });
 
+  // AC2: the message shown is understandable, not a raw stack trace.
   it('replaces raw technical stack errors with a friendly fallback message', async () => {
     const user = userEvent.setup();
     await renderDetail(
@@ -305,6 +309,8 @@ describe('F10b AC2 · input limits and user-friendly errors', () => {
 });
 
 describe('F10b AC3 · email notification failure', () => {
+  // AC3: the reply is kept and the admin is warned that the email failed.
+  // Note: uses `conversation` mode.
   it('saves and shows the reply while warning the admin when email notification fails', async () => {
     const user = userEvent.setup();
     const savedInquiry = {
@@ -344,6 +350,7 @@ describe('F10b AC3 · email notification failure', () => {
     expect(box()).toHaveValue('');
   });
 
+  // AC3: the failed notification stays recorded and visible.
   it('shows a persistent email-not-sent badge on entries that failed email delivery', async () => {
     await renderDetail({
       ...base,
@@ -367,6 +374,7 @@ describe('F10b AC3 · email notification failure', () => {
 });
 
 describe('F10b AC4 · unauthorized access', () => {
+  // AC4: unauthenticated users are redirected and see no conversation.
   it('redirects to /admin/login on 401 when loading an inquiry without exposing conversation data', async () => {
     fetch.mockImplementation(() =>
       respondWithStatus(401, { error: 'Unauthorized.' }, false)
@@ -383,6 +391,7 @@ describe('F10b AC4 · unauthorized access', () => {
     expect(screen.queryByRole('heading', { name: 'Reply History' })).not.toBeInTheDocument();
   });
 
+  // AC4: unauthorized users are denied and see no inquiry details.
   it('blocks access on 403 when loading an inquiry without exposing inquiry details', async () => {
     fetch.mockImplementation(() =>
       respondWithStatus(403, { error: 'Forbidden' }, false)
@@ -399,6 +408,7 @@ describe('F10b AC4 · unauthorized access', () => {
     expect(screen.queryByRole('heading', { name: base.subject })).not.toBeInTheDocument();
   });
 
+  // AC4: an expired session cannot submit a reply.
   it('redirects to /admin/login if session expires (401) while submitting a reply', async () => {
     const user = userEvent.setup();
     await renderDetail(
@@ -414,6 +424,7 @@ describe('F10b AC4 · unauthorized access', () => {
     );
   });
 
+  // AC4: an unauthorized reply is denied with a message.
   it('shows authorization error on 403 when submitting a reply', async () => {
     const user = userEvent.setup();
     await renderDetail(
@@ -428,5 +439,35 @@ describe('F10b AC4 · unauthorized access', () => {
       'You are not authorized to reply to this inquiry.'
     );
     expect(box()).toHaveValue('Unauthorized reply attempt');
+  });
+});
+
+describe('single-reply mode (current backend)', () => {
+  // AC1: single-reply mode shows the reply and timestamp.
+  it('AC1: shows the saved reply and when it was sent', async () => {
+    await renderDetail(replied(5));
+
+    expect(screen.getByText('Hello')).toBeInTheDocument();
+    expect(screen.getByText('Replied At:')).toBeInTheDocument();
+  });
+
+  // AC3: the recorded failure is still visible when the page loads again.
+  it('AC3: still shows the email failure after reload', async () => {
+    await renderDetail({ ...replied(5), emailNotificationFailed: true });
+
+    expect(
+      screen.getByText(/Email not sent|could not be sent for the latest reply/)
+    ).toBeInTheDocument();
+  });
+
+  // AC2: a rejected reply shows an explanation.
+  it('AC2: shows the error if the inquiry was already replied to', async () => {
+    const user = userEvent.setup();
+    await renderDetail(base, () =>
+      respondWithStatus(409, { error: 'This inquiry already has a sent reply.' }));
+    await user.type(box(), 'Hello');
+    await user.click(sendBtn());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('already has a sent reply');
   });
 });
