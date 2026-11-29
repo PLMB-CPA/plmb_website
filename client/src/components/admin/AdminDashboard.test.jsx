@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -62,7 +62,7 @@ describe('F06 AC1 · dashboard shows what the API provides today', () => {
     mockApi({ stats: BUSY_STATS });
     renderDashboard();
     await screen.findByRole('heading', { name: /happening today/i });
-    await vi.waitFor(() => expect(kpiValue('Inquiries', 'New')).toBe('3'));
+    await waitFor(() => expect(kpiValue('Inquiries', 'New')).toBe('3'));
 
     expect(kpiValue('Inquiries', 'In Progress')).toBe('2');
     expect(kpiValue('Inquiries', 'Answered')).toBe('7');
@@ -114,7 +114,7 @@ describe('F06 AC1 · dashboard shows what the API provides today', () => {
   it.fails('KNOWN GAP: shows time spent in each stage for items', async () => {
     mockApi({
       stats: BUSY_STATS,
-      remittances: [{ _id: 'r1', status: 'Processing', taxType: 'VAT', dueDate: '2020-01-01T00:00:00Z', client: { firstName: 'Ana', lastName: 'Reyes' } }],
+            remittances: [{ _id: 'r1', status: 'Pending', taxType: 'VAT', dueDate: '2020-01-01T00:00:00Z', client: { firstName: 'Ana', lastName: 'Reyes' } }],
     });
     renderDashboard();
     await screen.findByText('Ana Reyes');
@@ -133,7 +133,7 @@ describe('F06 AC1 · overdue numbers must agree', () => {
       remittances: [{ _id: 'r2', status: 'Processing', taxType: 'Income Tax', dueDate: '2020-01-01T00:00:00Z', client: { firstName: 'Ben', lastName: 'Cruz' } }],
     });
     renderDashboard();
-    await vi.waitFor(() => expect(kpiValue('Remittances', 'Overdue')).toBe('1'));
+    await waitFor(() => expect(kpiValue('Remittances', 'Overdue')).toBe('1'));
     expect(await screen.findByText('Ben Cruz')).toBeInTheDocument();
   });
 });
@@ -144,7 +144,7 @@ describe('F06 AC2 · no data', () => {
   it('shows zeros, N/A and empty-panel messages', async () => {
     mockApi({ stats: EMPTY_STATS });
     renderDashboard();
-    await vi.waitFor(() => expect(kpiValue('Inquiries', 'New')).toBe('0'));
+    await waitFor(() => expect(kpiValue('Inquiries', 'New')).toBe('0'));
     expect(kpiValue('Inquiries', 'Avg Response Time')).toBe('N/A');
     expect(screen.getByText('No overdue inquiries.')).toBeInTheDocument();
     expect(screen.getByText('No overdue remittances.')).toBeInTheDocument();
@@ -158,7 +158,7 @@ describe('F06 AC2 · no data', () => {
   it.fails('KNOWN GAP: shows an explicit "no data" message when nothing matches', async () => {
     mockApi({ stats: EMPTY_STATS });
     renderDashboard();
-    await vi.waitFor(() => expect(kpiValue('Inquiries', 'New')).toBe('0'));
+    await waitFor(() => expect(kpiValue('Inquiries', 'New')).toBe('0'));
     expect(screen.getByText(/no data/i)).toBeInTheDocument();
   });
 });

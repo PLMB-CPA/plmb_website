@@ -154,7 +154,7 @@ describe('F06 AC1 · KNOWN GAP — total time and time-in-each-stage', () => {
     const id = await createRemittanceViaApi();
     await setStatus(id, 'Completed');
     const res = await agent.get('/api/admin/stats');
-    expect(hasKeyMatching(res.body.remittances, /avg|average|processing/i)).toBe(true);
+    expect(hasKeyMatching(res.body.remittances, /avg|average|processing(Time|Minutes|Duration)/i)).toBe(true);
   });
 });
 
@@ -263,5 +263,48 @@ describe('F06 · non-functional', () => {
     spy.mockRestore();
     expect(res.status).toBe(500);
     expect(JSON.stringify(res.body)).not.toMatch(/MongoServerError|secret|stack/i);
+  });
+});
+
+describe('F06 · additional AC coverage', () => {
+  test('AC1: lists both in-progress and completed remittances with intake time', async () => {
+    const first = await createRemittanceViaApi({ amount: 111 });
+    const second = await createRemittanceViaApi({ amount: 222 });
+    await setStatus(first, 'Processing');
+    await setStatus(second, 'Completed');
+
+    const items = await listRemittances();
+    const byId = Object.fromEntries(items.map((i) => [i._id, i]));
+    expect(byId[first].status).toBe('Processing');
+    expect(byId[second].status).toBe('Completed');
+    items.forEach((i) => expect(Number.isNaN(Date.parse(i.createdAt))).toBe(false));
+  });
+
+  test('AC1: stats counts match the remittance statuses', async () => {
+    const id = await createRemittanceViaApi();
+    await createRemittanceViaApi({ amount: 200 });
+    await setStatus(id, 'Completed');
+
+    const res = await agent.get('/api/admin/stats');
+    expect(res.body.remittances.byStatus).toMatchObject({ Pending: 1, Completed: 1 });
+  });
+
+  test.each(['isAnswered=true', 'isArchived=true', 'isRead=true'])(
+    'AC2: inquiry filter %s with no matches returns an empty list', async (query) => {
+      await newInquiry();
+      const res = await agent.get(`/api/inquiries?${query}`);
+      expect(res.status).toBe(200);
+      expect(res.body.inquiries).toEqual([]);
+    });
+
+  test('AC3: a guest cannot create or delete remittances', async () => {
+    const id = await createRemittanceViaApi();
+    const create = await request(app).post('/api/admin/remittances')
+      .send({ client: clientId, taxType: 'VAT', amount: 5 });
+    const remove = await request(app).delete(`/api/admin/remittances/${id}`);
+
+    expect(create.status).toBe(401);
+    expect(remove.status).toBe(401);
+    expect(await listRemittances()).toHaveLength(1);
   });
 });

@@ -14,7 +14,8 @@ const watchConsoleErrors = (page) => {
   page.on('pageerror', (e) => errors.push(String(e)));
   return errors;
 };
-// logs in through the API using the page's own cookie jar, so page.goto() is authenticated afterwards
+
+
 async function loginAsAdmin(page) {
   const res = await page.request.post('/api/admin/login', { data: ADMIN });
   expect(res.ok(), 'admin login must succeed').toBe(true);
@@ -64,11 +65,11 @@ test.describe('F06 · dashboard as a logged-in admin', () => {
     await loginAsAdmin(page);
     await page.goto('/admin/dashboard');
 
-    await expect(page.getByText('Inquiries', { exact: true })).toBeVisible();
-    await expect(page.getByText('Remittances', { exact: true })).toBeVisible();
+    await expect(page.getByRole('main').getByText('Inquiries', { exact: true })).toBeVisible();
+    await expect(page.getByRole('main').getByText('Remittances', { exact: true })).toBeVisible();
     await expect(page.getByText('Avg Response Time')).toBeVisible();
-    await expect(page.getByText('Overdue Inquiries')).toBeVisible();
-    await expect(page.getByText('Overdue Remittances')).toBeVisible();
+    await expect(page.getByText('Overdue Inquiries', { exact: true })).toBeVisible();
+    await expect(page.getByText('Overdue Remittances', { exact: true })).toBeVisible();
     await expect(page.getByText('Could not load stats.')).toHaveCount(0);
     expect(consoleErrors).toEqual([]);
   });

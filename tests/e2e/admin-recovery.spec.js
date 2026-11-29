@@ -186,3 +186,24 @@ test.describe('mobile (375 px)', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(375);
   });
 });
+
+// NFR: the valid reset form works on small screens with no console errors.
+test.describe('F08 · valid reset form on small screens', () => {
+  for (const width of [320, 375]) {
+    test(`fits at ${width}px with no console errors`, async ({ page }) => {
+      const consoleErrors = watchConsoleErrors(page);
+      await page.setViewportSize({ width, height: 667 });
+      await page.goto(`/admin/reset-password?token=${'a'.repeat(64)}`);
+
+      await expect(page.getByLabel('New Password', { exact: true })).toBeVisible();
+      await expect(page.getByLabel('Confirm New Password')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Reset Password' })).toBeVisible();
+
+      const fits = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth
+      );
+      expect(fits).toBe(true);
+      expect(consoleErrors).toEqual([]);
+    });
+  }
+});
