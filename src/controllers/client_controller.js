@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const Client = require('../models/Client');
 const { checkPasswordStrength } = require('../util/passwordStrength');
 const { sendClientWelcome } = require('../util/emailer');
+const mongoose = require('mongoose');
 
 // 12 random characters, e.g. "q3Zk-8vRt_Lp"
 function generateTempPassword() {
@@ -56,6 +57,56 @@ exports.createClient = async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'An error occurred. Account not created.' });
+  }
+};
+
+// Admin edit Client
+exports.updateClient = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id))
+      return res.status(400).json({ error: 'Invalid client id.' });
+
+    const body = req.body || {};
+    const required = ['firstName', 'lastName', 'phoneNumber', 'address', 'city', 'businessName'];
+    const updates = {};
+    const unset = {};
+
+    for (const k of required) {
+      if (body[k] === undefined) continue;
+      if (typeof body[k] !== 'string' || !body[k].trim())
+        return res.status(400).json({ error: `${k} cannot be empty.` });
+      updates[k] = body[k].trim();
+    }
+
+    if (body.tin !== undefined) {
+      const tin = String(body.tin).trim();
+      if (!tin) unset.tin = '';
+      else if (!/^\d{3}-?\d{3}-?\d{3}(-?\d{3})?$/.test(tin))
+        return res.status(400).json({ error: 'Invalid TIN format.' });
+      else updates.tin = tin;
+    }
+
+    if (body.birthday !== undefined) {
+      if (!body.birthday) unset.birthday = '';
+      else if (isNaN(new Date(body.birthday)))
+        return res.status(400).json({ error: 'Invalid birthday.' });
+      else updates.birthday = body.birthday;
+    }
+
+    const change = {};
+    if (Object.keys(updates).length) change.$set = updates;
+    if (Object.keys(unset).length) change.$unset = unset;
+    if (!Object.keys(change).length)
+      return res.status(400).json({ error: 'No changes provided.' });
+
+    const client = await Client.findByIdAndUpdate(req.params.id, change, { new: true, runValidators: true })
+      .select('-password');
+    if (!client) return res.status(404).json({ error: 'Client not found.' });
+
+    res.status(200).json({ message: 'Client updated.', client });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred. Client not updated.' });
   }
 };
 
