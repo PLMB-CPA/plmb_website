@@ -91,6 +91,7 @@ router.put('/admin/users/:id/main', requireMainAdmin, adminController.setMainAdm
 // CLIENT ROUTES
 router.post('/admin/clients', requireAuth, clientController.createClient);
 router.get('/admin/clients', requireAuth, clientController.getClients);
+router.put('/admin/clients/:id', requireAuth, clientController.updateClient);
 
 router.post('/client/login', clientController.loginClient);
 router.post('/client/logout', clientController.logoutClient);
@@ -98,6 +99,3 @@ router.put('/client/password', requireClientLogin, clientController.changeClient
 router.get('/client/me', requireClient, clientController.getCurrentClient);
 
 module.exports = router;
-            
-
-

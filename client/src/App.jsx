@@ -24,6 +24,7 @@ import AdminHome from './components/admin/AdminHome';
 import AdminDashboard from './components/admin/AdminDashboard';
 import ClientCreation from './components/admin/ClientCreation';
 import ClientManagement from './components/admin/ClientManagement';
+import EditClient from './components/admin/EditClient';
 import ClientLogin from './components/client/ClientLogin';
 import ClientChangePassword from './components/client/ClientChangePassword.jsx';
 import ClientDashboard from './components/client/ClientDashboard';
@@ -64,6 +65,7 @@ function App() {
         <Route path="settings" element={<AdminSettings />} />
         <Route path="clients" element={<ClientManagement />} />
         <Route path="clients/new" element={<ClientCreation />} />
+        <Route path="clients/:id/edit" element={<EditClient />} />
       </Route>
 
       <Route path="/admin/login" element={<Login />} />

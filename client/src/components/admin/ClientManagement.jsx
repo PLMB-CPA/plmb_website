@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import AdminHeader from './AdminHeader';
 import './AdminManagement.css';
 
-function ClientRow({ client }) {
+function ClientRow({ client, onEdit }) {
     return (
         <div className="user-row">
             <div className="user-info">
@@ -13,6 +13,9 @@ function ClientRow({ client }) {
             <div className={`status ${client.mustChangePassword ? 'inactive' : 'active'}`}>
                 <p>{client.mustChangePassword ? '● Pending first login' : '● Active'}</p>
             </div>
+            <button type="button" className="edit-client-btn" onClick={() => onEdit(client._id)}>
+                Edit
+            </button>
         </div>
     );
 }
@@ -62,7 +65,7 @@ function ClientManagement() {
                     <div className="admin-list">
                         {error && <p>{error}</p>}
                         {loaded && !error && clients.length === 0 && <p>No clients yet.</p>}
-                        {clients.map(c => <ClientRow key={c._id} client={c} />)}
+                        {clients.map(c => (<ClientRow key={c._id} client={c} onEdit={id => navigate(`/admin/clients/${id}/edit`)} />))}
                     </div>
                 </div>
             </div>
