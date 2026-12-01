@@ -143,7 +143,7 @@ test('AC3: saves, warns the user, and logs the failure when the email fails', as
   errSpy.mockRestore();
 });
 
-// test.failing passes while the bug exists and goes red when it's fixed (then delete ".failing").
+
 test('the phone number from the form is saved', async () => {
   await request(app).post('/api/inquiries').send(PAYLOAD);
   const saved = await Inquiry.findOne({ ticketNumber: 'INQ-0001' });
