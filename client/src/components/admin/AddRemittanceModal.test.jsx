@@ -140,7 +140,7 @@ describe('F04 · saving a record', () => {
     await pickClient('Juan Dela Cruz (Dela Cruz Trading)');
     await userEvent.type(amountInput(), '10');
     await userEvent.click(screen.getByRole('button', { name: 'Save Record' }));
-    await waitFor(() => expect(window.alert).toHaveBeenCalledWith('Invalid tax type selected'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Invalid tax type selected'));
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
@@ -153,7 +153,7 @@ describe('F04 · saving a record', () => {
     await pickClient('Juan Dela Cruz (Dela Cruz Trading)');
     await userEvent.type(amountInput(), '10');
     await userEvent.click(screen.getByRole('button', { name: 'Save Record' }));
-    await waitFor(() => expect(window.alert).toHaveBeenCalledWith('Network error while creating record.'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Network error while creating record.'));
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
@@ -165,7 +165,7 @@ describe('F04 · saving a record', () => {
     await pickClient('Juan Dela Cruz (Dela Cruz Trading)');
     await userEvent.type(amountInput(), '10');
     await userEvent.click(screen.getByRole('button', { name: 'Save Record' }));
-    await waitFor(() => expect(window.alert).toHaveBeenCalledWith('Failed to create record'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Failed to create record'));
   });
 });
 
