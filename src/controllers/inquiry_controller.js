@@ -98,7 +98,11 @@ exports.createInquiry = async (req, res) => {
       inquiry,
     });
   } catch (err) {
-    res.status(400).json({error: err.message});
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({error: `Please check these fields: ${Object.keys(err.errors || {}).join(', ')}`});
+    }
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 }
 
