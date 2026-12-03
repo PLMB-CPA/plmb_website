@@ -18,24 +18,25 @@
   padding: 20px;
 }
 .public-layout .header-login {
-  position: absolute;
-  top: 20px;
-  right: 24px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 15px;
   padding: 7px 14px;
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 6px;
   font-size: 14px;
   font-weight: bold;
   color: rgba(255, 255, 255, 0.85);
-  cursor: not-allowed;
+  cursor: pointer;
+  margin-top: 16px;
+  text-decoration: none;
 }
 .public-layout .header-login small {
+  position: static;
+  margin-top: 12px;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.906);
   font-size: 11px;
   font-weight: normal;
 }
