@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import AdminHeader from './AdminHeader';
 import './AdminManagement.css';
 
-function ClientRow({ client, onEdit }) {
+function ClientRow({ client, onEdit, onDelete }) {
     return (
         <div className="user-row">
             <div className="user-info">
@@ -16,6 +16,9 @@ function ClientRow({ client, onEdit }) {
             <button type="button" className="edit-client-btn" onClick={() => onEdit(client._id)}>
                 Edit
             </button>
+            <button type="button" className="delete-client-btn" onClick={() => onDelete(client._id)}>
+                Delete
+            </button>
         </div>
     );
 }
@@ -25,6 +28,22 @@ function ClientManagement() {
     const [clients, setClients] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [error, setError] = useState('');
+
+    async function handleDelete(id) {
+        if (!window.confirm('Delete this client? Their portal account and all of their remittance records will be permanently removed.')) return;
+
+        try {
+            const res = await fetch(`/api/admin/clients/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.error) {
+                window.alert(data.error);
+                return;
+            }
+            setClients(prev => prev.filter(c => c._id !== id));
+        } catch {
+            window.alert('Failed to delete client.');
+        }
+    }
 
     useEffect(() => {
         fetch('/api/admin/clients')
@@ -65,7 +84,7 @@ function ClientManagement() {
                     <div className="admin-list">
                         {error && <p>{error}</p>}
                         {loaded && !error && clients.length === 0 && <p>No clients yet.</p>}
-                        {clients.map(c => (<ClientRow key={c._id} client={c} onEdit={id => navigate(`/admin/clients/${id}/edit`)} />))}
+                        {clients.map(c => (<ClientRow key={c._id} client={c} onEdit={id => navigate(`/admin/clients/${id}/edit`)} onDelete={handleDelete} />))}
                     </div>
                 </div>
             </div>

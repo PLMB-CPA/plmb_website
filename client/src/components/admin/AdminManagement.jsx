@@ -27,6 +27,10 @@ function AdminRow({ admin, isSelf, onDelete, onToggleMain }) {
             <div className="dropdown-btn" ref={menuRef}>
                 <button type="button" className="more-btn" onClick={() => setMenuOpen(!menuOpen)}>⋮</button>
                 <div className={`dropdown-content ${menuOpen ? 'show' : ''}`}>
+                    <button type="button" className="edit-ad"
+                        onClick={() => navigate(`/admin/manage/${admin._id}/edit`)}>
+                        Edit Details
+                    </button>
                     <button type="button" className="change-pass-ad"
                         onClick={() => navigate(`/admin/manage/create?mode=change&id=${admin._id}`)}>
                         Change Password

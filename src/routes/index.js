@@ -85,6 +85,7 @@ router.put('/admin/me/preferences', requireAuth, adminController.updatePreferenc
 router.post('/admin/users', requireMainAdmin, adminController.addAdmin);
 router.get('/admin/users', requireMainAdmin, adminController.getAdmins);
 router.delete('/admin/users/:id', requireMainAdmin, adminController.deleteAdmin);
+router.put('/admin/users/:id', requireMainAdmin, adminController.updateAdmin);
 router.put('/admin/users/:id/password', requireMainAdmin, adminController.changeAdminPassword);
 router.put('/admin/users/:id/main', requireMainAdmin, adminController.setMainAdmin);
 
@@ -92,6 +93,7 @@ router.put('/admin/users/:id/main', requireMainAdmin, adminController.setMainAdm
 router.post('/admin/clients', requireAuth, clientController.createClient);
 router.get('/admin/clients', requireAuth, clientController.getClients);
 router.put('/admin/clients/:id', requireAuth, clientController.updateClient);
+router.delete('/admin/clients/:id', requireAuth, clientController.deleteClient);
 
 router.post('/client/login', clientController.loginClient);
 router.post('/client/logout', clientController.logoutClient);

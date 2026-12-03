@@ -18,6 +18,7 @@ import Login from './components/admin/Login';
 import ForgotPassword from './components/admin/ForgotPassword';
 import ResetPassword from './components/admin/ResetPassword';
 import AdminCreation from './components/admin/AdminCreation';
+import EditAdmin from './components/admin/EditAdmin';
 import AdminSettings from './components/admin/AdminSettings';
 import MainAdminOnly from './components/admin/MainAdminOnly';
 import AdminHome from './components/admin/AdminHome';
@@ -61,6 +62,7 @@ function App() {
         <Route element={<MainAdminOnly />}>
           <Route path="manage" element={<AdminManagement />} />
           <Route path="manage/create" element={<AdminCreation />} />
+          <Route path="manage/:id/edit" element={<EditAdmin />} />
         </Route>
         <Route path="settings" element={<AdminSettings />} />
         <Route path="clients" element={<ClientManagement />} />

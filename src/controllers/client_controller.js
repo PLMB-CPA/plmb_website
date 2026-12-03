@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const Client = require('../models/Client');
+const Remittance = require('../models/Remittance');
 const { checkPasswordStrength } = require('../util/passwordStrength');
 const { sendClientWelcome } = require('../util/emailer');
 const mongoose = require('mongoose');
@@ -107,6 +108,23 @@ exports.updateClient = async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'An error occurred. Client not updated.' });
+  }
+};
+
+// Admin delete client: removes the portal account and that client's remittance records
+exports.deleteClient = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id))
+      return res.status(400).json({ error: 'Invalid client id.' });
+
+    const client = await Client.findByIdAndDelete(req.params.id);
+    if (!client) return res.status(404).json({ error: 'Client not found.' });
+
+    await Remittance.deleteMany({ client: client._id });
+    res.status(200).json({ message: 'Client deleted.' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred. Client not deleted.' });
   }
 };
 

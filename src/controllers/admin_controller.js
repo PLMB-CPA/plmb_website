@@ -1,4 +1,5 @@
 const bcrypt = require('bcrypt');
+const mongoose = require('mongoose');
 const Admin = require('../models/Admin');
 const { checkPasswordStrength } = require('../util/passwordStrength');
 
@@ -183,48 +184,52 @@ exports.getCurrentAdmin = async (req, res) => {
   }
 }
 
+// Validates name, username, and email for an admin profile.
+// exceptId is the admin being changed, so their own current username/email don't count as taken.
+async function validateAdminProfile(body, exceptId) {
+  const { username, name = '', email = '' } = body || {};
+
+  if (typeof username !== 'string' || typeof name !== 'string' || typeof email !== 'string')
+    return { status: 400, error: 'Invalid input' };
+
+  const cleanUsername = username.toLowerCase().trim();
+  const cleanName = name.trim();
+  const cleanEmail = email.toLowerCase().trim();
+
+  if (cleanUsername.length < 8)
+    return { status: 400, error: 'Username must be at least 8 characters long' };
+
+  if (cleanUsername.length > 24)
+    return { status: 400, error: 'Username length must be no longer than 24 characters' };
+
+  if (cleanName.length > 60)
+    return { status: 400, error: 'Name must be no longer than 60 characters' };
+
+  if (cleanEmail && !EMAIL_PATTERN.test(cleanEmail))
+    return { status: 400, error: 'Please enter a valid email address' };
+
+  const taken = await Admin.findOne({username: cleanUsername, _id: {$ne: exceptId}});
+  if (taken)
+    return { status: 409, error: 'Username is already taken' };
+
+  if (cleanEmail) {
+    const emailTaken = await Admin.findOne({ email: cleanEmail, _id: {$ne: exceptId} });
+    if (emailTaken)
+      return { status: 409, error: 'This email address is already registered to another administrator.' };
+  }
+
+  return { values: { username: cleanUsername, name: cleanName, email: cleanEmail } };
+}
+
 exports.updateCurrentAdmin = async (req, res) => {
   try {
-    const { username, name = '', email = '' } = req.body || {};
+    const result = await validateAdminProfile(req.body, req.session.adminId);
+    if (result.error)
+      return res.status(result.status).json({error: result.error});
 
-    if (typeof username !== 'string' || typeof name !== 'string' || typeof email !== 'string')
-      return res.status(400).json({error: 'Invalid input'});
-
-    const cleanUsername = username.toLowerCase().trim();
-    const cleanName = name.trim();
-    const cleanEmail = email.toLowerCase().trim();
-
-    if (cleanUsername.length < 8)
-      return res.status(400).json({error: 'Username must be at least 8 characters long'});
-
-    if (cleanUsername.length > 24)
-      return res.status(400).json({error: 'Username length must be no longer than 24 characters'});
-
-    if (cleanName.length > 60)
-      return res.status(400).json({error: 'Name must be no longer than 60 characters'});
-
-    if (cleanEmail && !EMAIL_PATTERN.test(cleanEmail))
-      return res.status(400).json({error: 'Please enter a valid email address'});
-
-    const taken = await Admin.findOne({username: cleanUsername, _id: {$ne: req.session.adminId}});
-    if (taken)
-      return res.status(409).json({error: 'Username is already taken'});
-    
-    if (cleanEmail) {
-    const emailTaken = await Admin.findOne({
-      email: cleanEmail,
-      _id: {$ne: req.session.adminId}
-    });
-
-    if (emailTaken) {
-      return res.status(409).json({
-        error: 'This email address is already registered to another administrator.'
-      });
-    }}
-    
     const admin = await Admin.findByIdAndUpdate(
       req.session.adminId,
-      {username: cleanUsername, name: cleanName, email: cleanEmail},
+      result.values,
       {new: true}
     ).select('-password');
 
@@ -233,6 +238,30 @@ exports.updateCurrentAdmin = async (req, res) => {
 
     req.session.username = admin.username;
     res.status(200).json({message: 'Profile updated', admin: adminProfile(admin)});
+  }
+  catch (err) {
+    res.status(500).json({error: 'An error has occurred'});
+  }
+}
+
+// Main admin edits another admin's username, name, and email
+exports.updateAdmin = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id))
+      return res.status(400).json({error: 'Invalid admin id'});
+
+    const result = await validateAdminProfile(req.body, req.params.id);
+    if (result.error)
+      return res.status(result.status).json({error: result.error});
+
+    const admin = await Admin.findByIdAndUpdate(req.params.id, result.values, {new: true}).select('-password');
+    if (!admin)
+      return res.status(404).json({error: 'Admin not found'});
+
+    if (req.params.id === req.session.adminId.toString())
+      req.session.username = admin.username;
+
+    res.status(200).json({message: 'Admin updated', admin: adminProfile(admin)});
   }
   catch (err) {
     res.status(500).json({error: 'An error has occurred'});

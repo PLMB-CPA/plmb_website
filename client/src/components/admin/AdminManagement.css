@@ -294,6 +294,7 @@
     display: block;
 }
 
+.manage-page .edit-ad:hover,
 .manage-page .change-pass-ad:hover,
 .manage-page .main-ad:hover,
 .manage-page .delete-ad:hover {
@@ -325,4 +326,18 @@
     color: #255f20;
     font-weight: 600;
     cursor: pointer;
+}
+.manage-page .delete-client-btn {
+    margin-left: 8px;
+    padding: 8px 14px;
+    border: 1px solid #b42318;
+    border-radius: 10px;
+    background: #fff;
+    color: #b42318;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.manage-page .delete-client-btn:hover {
+    background-color: #fdf0ee;
 }
