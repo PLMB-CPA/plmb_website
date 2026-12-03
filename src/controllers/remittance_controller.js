@@ -57,7 +57,8 @@ const addRemittanceRecord = async (req, res) => {
             amount: parsedAmount,
             dueDate: dueDate || null,
             createdBy: adminId,
-            lastEditedBy: adminId
+            lastEditedBy: adminId,
+            statusHistory: [{ status: 'Pending', changedAt: new Date() }]
         });
 
         await remittance.populate([
@@ -115,7 +116,8 @@ const updateRemittanceStatus = async (req, res) => {
             req.params.id,
             {
                 status,
-                lastEditedBy: adminId
+                lastEditedBy: adminId,
+                $push: { statusHistory: { status, changedAt: new Date() } }
             },
             { new: true, runValidators: true }
         )

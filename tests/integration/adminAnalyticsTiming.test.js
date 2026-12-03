@@ -132,7 +132,7 @@ describe('F06 AC1 · KNOWN GAP — total time and time-in-each-stage', () => {
 
   // SITUATION: remittance that went through Processing and Remitted.
   // EXPECTED BY AC1: time spent in each stage (Pending, Processing, Remitted).
-  test.failing('remittance reports time spent in each stage', async () => {
+  test('remittance reports time spent in each stage', async () => {
     const id = await createRemittanceViaApi();
     await setStatus(id, 'Processing');
     await setStatus(id, 'Remitted');
@@ -142,7 +142,7 @@ describe('F06 AC1 · KNOWN GAP — total time and time-in-each-stage', () => {
 
   // SITUATION: inquiry that was read, then answered.
   // EXPECTED BY AC1: time spent in New vs In Progress.
-  test.failing('inquiry reports time spent in each stage', async () => {
+  test('inquiry reports time spent in each stage', async () => {
     await newInquiry({ isRead: true, isAnswered: true, date: new Date('2025-01-06T08:00:00Z'), repliedAt: new Date('2025-01-06T10:00:00Z') });
     const [item] = (await agent.get('/api/inquiries')).body.inquiries;
     expect(hasKeyMatching(item, /stage|history|duration|timeIn|readAt|inProgressAt/i)).toBe(true);
