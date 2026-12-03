@@ -147,7 +147,7 @@ function AdminDashboard() {
                                         </div>
                                     </div>
                                     <div className="dash-row-right">
-                                        <span className="dash-badge dash-badge--amber">Pending</span>
+                                        <span className="dash-badge dash-badge--amber">{rem.status}</span>
                                         <p className="dash-row-date">Due {new Date(rem.dueDate).toISOString().slice(0, 10)}</p>
                                     </div>
                                 </div>

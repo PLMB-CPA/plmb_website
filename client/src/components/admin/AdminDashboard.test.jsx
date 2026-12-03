@@ -126,7 +126,6 @@ describe('F06 AC1 · overdue numbers must agree', () => {
   // SITUATION: a Processing remittance is past its due date.
   // The API counts it as overdue (stats.remittances.overdue = anything not Completed/Remitted),
   // but the "Overdue Remittances" panel only lists Pending ones, so the KPI says 1 and the panel says none.
-  // The panel must list every remittance the KPI counts as overdue.
   it('past-due Processing remittances appear in the Overdue Remittances panel', async () => {
     mockApi({
       stats: { ...BUSY_STATS, remittances: { ...BUSY_STATS.remittances, overdue: 1 } },
@@ -152,7 +151,6 @@ describe('F06 AC2 · no data', () => {
   });
 
   // SITUATION: nothing to report.
-  // CHECKS: AC2 asks for a clear no-data message when nothing matches.
   it('shows an explicit "no data" message when nothing matches', async () => {
     mockApi({ stats: EMPTY_STATS });
     renderDashboard();

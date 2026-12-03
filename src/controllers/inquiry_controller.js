@@ -27,8 +27,6 @@ function describeEmailFailure(error) {
   }
 }
 
-// Picks the next ticket number and saves the inquiry. If two submissions pick the same
-// number at the same time, the unique index rejects the second save, so it picks again.
 async function createWithTicketNumber(fields, attempts = 3) {
   for (let attempt = 1; ; attempt++) {
     const existingTickets = await Inquiry.find({}, 'ticketNumber').lean();
@@ -109,6 +107,9 @@ exports.createInquiry = async (req, res) => {
       inquiry,
     });
   } catch (err) {
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({error: `Please check these fields: ${Object.keys(err.errors || {}).join(', ')}`});
+    }
     console.error(err);
     res.status(400).json({error: 'Something went wrong. Please try again.'});
   }

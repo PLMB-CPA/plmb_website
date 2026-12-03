@@ -36,7 +36,6 @@ const adminResetLimiter = rateLimit({
   }
 });
 
-// Only failed logins count, so a correct login never locks the admin out
 const adminLoginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
