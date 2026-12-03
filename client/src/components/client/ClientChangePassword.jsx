@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import './ClientDashboard.css';
+import ReturnLinks from '../layout/ReturnLinks';
 
 function ClientChangePassword() {
     const navigate = useNavigate();
@@ -134,6 +135,8 @@ function ClientChangePassword() {
                             </>
                         )}
                     </header>
+
+                    {!forced && <ReturnLinks profileTo="/client" />}
 
                     <div className="page-body">
                         <h1>Change Password</h1>
