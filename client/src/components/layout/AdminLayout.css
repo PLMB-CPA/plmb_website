@@ -106,8 +106,16 @@
 }
 
 /* LOGOUT */
+/* Return to Main Page and Logout sit together at the foot of the sidebar: the
+   auto margin goes on whichever of them comes first, so Logout still drops to
+   the bottom if the Return link isn't rendered. */
+.admin-shell .return-main,
 .admin-shell .logout {
     margin-top: auto;
+}
+
+.admin-shell .return-main + .logout {
+    margin-top: 0;
 }
 
 /* RIGHT SIDE */
@@ -218,11 +226,13 @@
     }
 
     .admin-shell .sidebar-nav,
+    .admin-shell .return-main,
     .admin-shell .logout {
         display: none;
     }
 
     .admin-shell .sidebar.open .sidebar-nav,
+    .admin-shell .sidebar.open .return-main,
     .admin-shell .sidebar.open .logout {
         display: flex;
     }

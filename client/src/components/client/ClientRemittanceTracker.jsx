@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import './ClientDashboard.css';
-import ReturnLinks from '../layout/ReturnLinks';
 import './ClientRemittanceTracker.css';
 import { REMITTANCE_STATUS, TAX_TYPES, STATUS_COLORS } from '../../util/constants';
 
@@ -184,6 +183,11 @@ function ClientRemittanceTracker() {
                         </Link>
                     </nav>
 
+                    <Link to="/" className="sidebar-link return-main" style={{ textDecoration: 'none' }}>
+                        <img className="menu-icon" src="/image/logo.png" alt="" />
+                        <span>Return to Main Page</span>
+                    </Link>
+
                     <button className="sidebar-link logout" onClick={handleLogout}>
                         <img className="menu-icon" src="/image/logout.png" alt="Logout" />
                         <span>Logout</span>
@@ -206,7 +210,6 @@ function ClientRemittanceTracker() {
                     </header>
 
                     {/* Tracker Content Area */}
-                    <ReturnLinks />
 
                     <div className="page-body remittance-client-page">
                         <div className="labels">
