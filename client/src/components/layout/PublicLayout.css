@@ -29,13 +29,9 @@
   border-radius: 6px;
   font-size: 15px;
   font-weight: bold;
-  color: #3D7A40;
-  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
   text-decoration: none;
-}
-.public-layout .header-login:hover {
-  background: rgba(61, 122, 64, 0.08);
 }
 .public-layout .header-login small {
   position: static;

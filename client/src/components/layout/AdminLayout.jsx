@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Outlet, NavLink, useLocation } from "react-router-dom";
+import { Outlet, NavLink, Link, useLocation } from "react-router-dom";
 import { saveLastAdminPage } from "../admin/lastAdminPage";
 import useAdminSession from "../admin/useAdminSession";
 import "./AdminLayout.css";
@@ -80,6 +80,10 @@ function AdminLayout() {
                                 <img className="menu-icon" src="/image/settings.png" alt="" />
                                 <span>Settings</span>
                             </NavLink>
+                            <Link to="/" className="dash-side" onClick={closeMenu}>
+                                <img className="menu-icon" src="/image/logo.png" alt="" />
+                                <span>Return to Main Page</span>
+                            </Link>
                         </nav>
 
                         {/* Plain <a>, not NavLink: this is a server route that ends the

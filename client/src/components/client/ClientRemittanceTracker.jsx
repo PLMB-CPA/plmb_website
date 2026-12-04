@@ -206,7 +206,7 @@ function ClientRemittanceTracker() {
                     </header>
 
                     {/* Tracker Content Area */}
-                    <ReturnLinks profileTo="/client" />
+                    <ReturnLinks />
 
                     <div className="page-body remittance-client-page">
                         <div className="labels">
