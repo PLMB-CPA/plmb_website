@@ -62,7 +62,7 @@ describe('Inquiry model', () => {
   });
 
   // Known gaps. test.failing passes while the gap exists and fails once it is fixed.
-  test.failing('GAP: ticketNumber should be unique', () => {
+  test('ticketNumber should be unique', () => {
     expect(Inquiry.schema.path('ticketNumber').options.unique).toBe(true);
   });
 

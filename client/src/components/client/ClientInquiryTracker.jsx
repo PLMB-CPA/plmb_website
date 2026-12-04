@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import './ClientDashboard.css';
+import ReturnLinks from '../layout/ReturnLinks';
 import './ClientInquiryTracker.css';
 // Reused from the admin inquiry page so dates read the same on both sides
 // (Philippine time, same format).
@@ -67,6 +68,7 @@ function ClientInquiryTracker() {
             .then(res => {
                 if (res.status === 401) { navigate('/client/login', { replace: true }); return null; }
                 if (res.status === 403) { navigate('/client/change-password', { replace: true }); return null; }
+                if (!res.ok) throw new Error('load failed');
                 return res.json();
             })
             .then(data => { if (data) setClient(data); })
@@ -149,6 +151,8 @@ function ClientInquiryTracker() {
                             </div>
                         </div>
                     </header>
+
+                    <ReturnLinks profileTo="/client" />
 
                     <div className="page-body inquiries-client-page">
                         <div className="labels">

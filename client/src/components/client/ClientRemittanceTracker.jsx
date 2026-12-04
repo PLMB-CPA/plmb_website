@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import './ClientDashboard.css';
+import ReturnLinks from '../layout/ReturnLinks';
 import './ClientRemittanceTracker.css';
 import { REMITTANCE_STATUS, TAX_TYPES, STATUS_COLORS } from '../../util/constants';
 
@@ -205,6 +206,8 @@ function ClientRemittanceTracker() {
                     </header>
 
                     {/* Tracker Content Area */}
+                    <ReturnLinks profileTo="/client" />
+
                     <div className="page-body remittance-client-page">
                         <div className="labels">
                             <h1>My Tax Remittances</h1>
