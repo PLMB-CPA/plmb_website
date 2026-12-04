@@ -241,6 +241,7 @@
         padding-top: 14px;
     }
 
+    .admin-shell .sidebar.open .return-main,
     .admin-shell .sidebar.open .logout {
         margin-top: 6px;
     }
