@@ -148,6 +148,10 @@ exports.updateInquiry = async (req, res) => {
         allowedUpdates[key] = req.body[key];
       }
     }
+    if (req.body && req.body.isRead === true) {
+      const current = await Inquiry.findById(req.params.id, 'readAt').lean();
+      if (current && !current.readAt) allowedUpdates.readAt = new Date();
+    }
     const inquiry = await Inquiry.findByIdAndUpdate(req.params.id, allowedUpdates, {new: true});
     if (!inquiry) return res.status(404).json({error: 'Inquiry not found'});
     res.status(200).json({message: 'Inquiry updated', inquiry});

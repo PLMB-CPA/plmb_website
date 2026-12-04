@@ -232,3 +232,40 @@
     .dash-kpi-card h3 { font-size: 12px; }
     .dash-kpi-card p { font-size: 20px; }
 }
+
+/* Time spent in each stage (F06) */
+.dash-stage-panel {
+    background: #fff;
+    border-radius: 12px;
+    padding: 8px 16px;
+}
+
+.dash-stage-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.dash-stage-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.dash-stage-chip {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #eef4ff;
+    color: #2f2f2f;
+}
+
+.dash-stage-chip--total {
+    background: #e3ffe7;
+    font-weight: 600;
+}

@@ -109,9 +109,7 @@ describe('F06 AC1 · dashboard shows what the API provides today', () => {
   });
 
   // SITUATION: the data has no processing time yet.
-  // CHECKS (KNOWN GAP — AC1): per-item "time spent in each stage" is not displayed anywhere.
-  // it.fails = passes while the gap exists, goes red once a stage-time UI is added.
-  it.fails('KNOWN GAP: shows time spent in each stage for items', async () => {
+  it('shows time spent in each stage for items', async () => {
     mockApi({
       stats: BUSY_STATS,
             remittances: [{ _id: 'r1', status: 'Pending', taxType: 'VAT', dueDate: '2020-01-01T00:00:00Z', client: { firstName: 'Ana', lastName: 'Reyes' } }],

@@ -37,6 +37,7 @@ const inquirySchema = new mongoose.Schema({
   date: {type: Date, default: Date.now},
   reply: {type: String, default: null},
   repliedAt: {type: Date, default: null},
+  readAt: {type: Date, default: null},
   emailNotificationFailed: {type: Boolean, default: false},
   // FUTURE CONSIDERATION: add conversation array if multi-reply mode is implemented
   // for F10 (Reply to Client Inquiries)
