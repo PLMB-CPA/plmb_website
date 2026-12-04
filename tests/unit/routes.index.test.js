@@ -52,6 +52,8 @@ describe('public routes', () => {
     ['get', '/admin/logout', 'admin.getAdminLogout'],
     ['post', '/client/login', 'client.loginClient'],
     ['post', '/client/logout', 'client.logoutClient'],
+    ['post', '/client/recovery/request', 'client.requestClientRecovery'],
+    ['post', '/client/recovery/reset', 'client.resetClientPassword'],
   ])('%s %s -> %s', async (method, path, handler) => {
     const res = await call(method, path);
     expect(res.status).toBe(200);

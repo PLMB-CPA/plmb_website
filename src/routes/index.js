@@ -1,7 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const { requireAuth, requireMainAdmin, requireAdminPage, requireClient, requireClientLogin } = require('../middleware/auth');
-const { inquiryLimiter, subscriberLimiter,adminRecoveryLimiter, adminResetLimiter, adminLoginLimiter} = require('../middleware/rateLimit');
+const {
+  inquiryLimiter,
+  subscriberLimiter,
+  adminRecoveryLimiter,
+  adminResetLimiter,
+  adminLoginLimiter,
+  clientRecoveryLimiter,
+  clientResetLimiter,
+} = require('../middleware/rateLimit');
 const adminController = require('../controllers/admin_controller');
 const adminRecoveryController = require('../controllers/admin_recovery_controller');
 const clientController = require('../controllers/client_controller');
@@ -95,6 +103,8 @@ router.put('/admin/clients/:id', requireAuth, clientController.updateClient);
 
 router.post('/client/login', clientController.loginClient);
 router.post('/client/logout', clientController.logoutClient);
+router.post('/client/recovery/request', clientRecoveryLimiter, clientController.requestClientRecovery);
+router.post('/client/recovery/reset', clientResetLimiter, clientController.resetClientPassword);
 router.put('/client/password', requireClientLogin, clientController.changeClientPassword);
 router.get('/client/me', requireClient, clientController.getCurrentClient);
 
