@@ -30,7 +30,8 @@
   font-size: 14px;
   font-weight: bold;
   color: rgba(255, 255, 255, 0.85);
-  cursor: not-allowed;
+  cursor: pointer;
+  text-decoration: none;
 }
 .public-layout .header-login small {
   padding: 2px 8px;

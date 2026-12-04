@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
-import { Outlet, NavLink, useLocation } from "react-router-dom";
+import { Outlet, NavLink, Link, useLocation } from "react-router-dom";
 import { saveLastAdminPage } from "../admin/lastAdminPage";
 import useAdminSession from "../admin/useAdminSession";
 import "./AdminLayout.css";
-import ReturnLinks from "./ReturnLinks";
 
 function AdminLayout() {
     // null while checking the login; logged-out visitors get sent to /admin/login
@@ -80,6 +79,10 @@ function AdminLayout() {
                                 <img className="menu-icon" src="/image/settings.png" alt="" />
                                 <span>Settings</span>
                             </NavLink>
+                            <Link to="/" className="dash-side" onClick={closeMenu}>
+                                <img className="menu-icon" src="/image/logo.png" alt="" />
+                                <span>Return to Main Page</span>
+                            </Link>
                         </nav>
 
                         {/* Plain <a>, not NavLink: this is a server route that ends the
@@ -91,10 +94,6 @@ function AdminLayout() {
                     </aside>
 
                     <main className="main-content">
-                        <ReturnLinks
-                            profileTo="/admin"
-                            showProfile={!["/admin", "/admin/dashboard"].includes(location.pathname)}
-                        />
                         <Outlet context={{ admin, setAdmin, username: admin.username }} />
                     </main>
                 </div>

@@ -127,7 +127,7 @@ function ClientDashboard() {
                         </div>
                     </header>
 
-                    <ReturnLinks showProfile={false} />
+                    <ReturnLinks />
 
                     <div className="page-body">
                         <h1>Dashboard</h1>

@@ -151,7 +151,7 @@ function ClientInquiryTracker() {
                         </div>
                     </header>
 
-                    <ReturnLinks profileTo="/client" />
+                    <ReturnLinks />
 
                     <div className="page-body inquiries-client-page">
                         <div className="labels">

@@ -136,7 +136,7 @@ function ClientChangePassword() {
                         )}
                     </header>
 
-                    {!forced && <ReturnLinks profileTo="/client" />}
+                    {!forced && <ReturnLinks />}
 
                     <div className="page-body">
                         <h1>Change Password</h1>
