@@ -126,8 +126,7 @@ describe('F06 AC1 · overdue numbers must agree', () => {
   // SITUATION: a Processing remittance is past its due date.
   // The API counts it as overdue (stats.remittances.overdue = anything not Completed/Remitted),
   // but the "Overdue Remittances" panel only lists Pending ones, so the KPI says 1 and the panel says none.
-  // it.fails = passes while the bug exists; goes red once the panel and the KPI agree.
-  it.fails('BUG: past-due Processing remittances appear in the Overdue Remittances panel', async () => {
+  it('past-due Processing remittances appear in the Overdue Remittances panel', async () => {
     mockApi({
       stats: { ...BUSY_STATS, remittances: { ...BUSY_STATS.remittances, overdue: 1 } },
       remittances: [{ _id: 'r2', status: 'Processing', taxType: 'Income Tax', dueDate: '2020-01-01T00:00:00Z', client: { firstName: 'Ben', lastName: 'Cruz' } }],
@@ -152,10 +151,7 @@ describe('F06 AC2 · no data', () => {
   });
 
   // SITUATION: nothing to report.
-  // CHECKS (LIKELY AC2 DEVIATION): AC2 asks for "a clear no data message". Today the page shows zeros and
-  // "No overdue ..." lines, which are not an explicit no-data message for the analytics as a whole.
-  // it.fails = passes while no such message exists; goes red once it is added.
-  it.fails('KNOWN GAP: shows an explicit "no data" message when nothing matches', async () => {
+  it('shows an explicit "no data" message when nothing matches', async () => {
     mockApi({ stats: EMPTY_STATS });
     renderDashboard();
     await waitFor(() => expect(kpiValue('Inquiries', 'New')).toBe('0'));

@@ -68,6 +68,7 @@ function ClientInquiryTracker() {
             .then(res => {
                 if (res.status === 401) { navigate('/client/login', { replace: true }); return null; }
                 if (res.status === 403) { navigate('/client/change-password', { replace: true }); return null; }
+                if (!res.ok) throw new Error('load failed');
                 return res.json();
             })
             .then(data => { if (data) setClient(data); })

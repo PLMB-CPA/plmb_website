@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const inquirySchema = new mongoose.Schema({
-  ticketNumber: {type: String},
+  ticketNumber: {type: String, unique: true, sparse: true},
   firstName: {type: String, required: true, trim: true},
   lastName: {type: String, required: true, trim: true},
   businessName: {type: String, required: true, trim: true},

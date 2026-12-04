@@ -45,8 +45,13 @@ function AdminDashboard() {
         !inq.isAnswered && !inq.isArchived && inq.isOverdue
     );
     const pendingRemittances = remittances.filter(rem =>
-        rem.status === 'Pending' && rem.dueDate && new Date(rem.dueDate) < now
+        !['Completed', 'Remitted'].includes(rem.status) && rem.dueDate && new Date(rem.dueDate) < now
     );
+
+    const totalRecords =
+        Object.values(stats?.inquiries?.byStatus || {}).reduce((sum, n) => sum + n, 0) +
+        Object.values(stats?.remittances?.byStatus || {}).reduce((sum, n) => sum + n, 0);
+    const isEmptyDashboard = !!stats && totalRecords === 0;
 
     const avgDisplay = stats?.inquiries?.avgResponseMinutes != null
         ? `${stats.inquiries.avgResponseMinutes} min`
@@ -55,6 +60,10 @@ function AdminDashboard() {
     return (
         <div className="dash-page">
             <AdminHeader title="Dashboard" />
+
+            {isEmptyDashboard && (
+                <p className="dash-attention-empty">No data to show yet. Records will appear here once inquiries or remittances are added.</p>
+            )}
 
             <div className="dash-page-header">
                 <div>
@@ -138,7 +147,7 @@ function AdminDashboard() {
                                         </div>
                                     </div>
                                     <div className="dash-row-right">
-                                        <span className="dash-badge dash-badge--amber">Pending</span>
+                                        <span className="dash-badge dash-badge--amber">{rem.status}</span>
                                         <p className="dash-row-date">Due {new Date(rem.dueDate).toISOString().slice(0, 10)}</p>
                                     </div>
                                 </div>
