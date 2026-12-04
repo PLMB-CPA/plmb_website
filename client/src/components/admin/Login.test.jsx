@@ -15,10 +15,16 @@ const usernameBox = () => screen.getByPlaceholderText('Username');
 const passwordBox = () => screen.getByPlaceholderText('Password');
 const loginBtn = () => screen.getByRole('button', { name: 'Log-in' });
 
-beforeEach(() => {
+// The page asks the server for a live session before it shows the form, so the
+// default stub answers "not signed in" and we wait for the form to appear.
+const loginBody = () =>
+  JSON.parse(fetch.mock.calls.find(([url]) => url === '/api/admin/login')[1].body);
+
+beforeEach(async () => {
   vi.clearAllMocks();
-  global.fetch = vi.fn();
+  global.fetch = vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) });
   render(<MemoryRouter><Login /></MemoryRouter>);
+  await screen.findByPlaceholderText('Username');
 });
 
 describe('admin login form', () => {
@@ -32,7 +38,7 @@ describe('admin login form', () => {
     await user.click(loginBtn());
 
     expect(fetch).toHaveBeenCalledWith('/api/admin/login', expect.objectContaining({ method: 'POST' }));
-    expect(JSON.parse(fetch.mock.calls[0][1].body))
+    expect(loginBody())
       .toEqual({ username: 'plmbadmin', password: 'plmb2026.', remember: false });
     await vi.waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/admin'));
   });
@@ -46,7 +52,7 @@ describe('admin login form', () => {
     await user.type(passwordBox(), 'plmb2026.');
     await user.click(screen.getByLabelText('Remember Me'));
     await user.click(loginBtn());
-    expect(JSON.parse(fetch.mock.calls[0][1].body).remember).toBe(true);
+    expect(loginBody().remember).toBe(true);
   });
 
   // SITUATION: wrong credentials. 
@@ -84,7 +90,8 @@ describe('admin login form', () => {
   // CHECKS: nothing is sent (the inputs are `required`).
   it('does not send anything when the fields are empty', async () => {
     await userEvent.setup().click(loginBtn());
-    expect(fetch).not.toHaveBeenCalled();
+    // the page's own session check is allowed; what must not happen is a login
+    expect(fetch).not.toHaveBeenCalledWith('/api/admin/login', expect.anything());
   });
 
   it('the show/hide button toggles the password', async () => {
