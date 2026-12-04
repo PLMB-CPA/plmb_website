@@ -63,7 +63,7 @@ describe('ClientInquiryTracker', () => {
         expect(await screen.findByText('login page')).toBeTruthy();
     });
     //bug: a 500 from /api/client/me should show an error, not the login page.
-    it.fails('500 from /api/client/me should show an error', async () => {
+    it('500 from /api/client/me should show an error', async () => {
         open({ me: reply({ error: 'x' }, 500) });
         await screen.findByText('Could not load profile.', {}, { timeout: 300 });
     });

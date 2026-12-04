@@ -27,6 +27,23 @@ function describeEmailFailure(error) {
   }
 }
 
+async function createWithTicketNumber(fields, attempts = 3) {
+  for (let attempt = 1; ; attempt++) {
+    const existingTickets = await Inquiry.find({}, 'ticketNumber').lean();
+    const maxTicketNum = existingTickets.reduce((max, doc) => {
+      const match = /^INQ-(\d+)$/.exec(doc.ticketNumber || '');
+      return match ? Math.max(max, parseInt(match[1], 10)) : max;
+    }, 0);
+    const ticketNumber = `INQ-${String(maxTicketNum + 1).padStart(4, '0')}`;
+
+    try {
+      return await Inquiry.create({ ...fields, ticketNumber });
+    } catch (err) {
+      if (err.code !== 11000 || attempt >= attempts) throw err;
+    }
+  }
+}
+
 exports.createInquiry = async (req, res) => {
   try {
     const {
@@ -56,14 +73,7 @@ exports.createInquiry = async (req, res) => {
       return res.status(400).json({error: emailCheck.reason});
     }
 
-    const existingTickets = await Inquiry.find({}, 'ticketNumber').lean();
-    const maxTicketNum = existingTickets.reduce((max, doc) => {
-      const match = /^INQ-(\d+)$/.exec(doc.ticketNumber || '');
-      return match ? Math.max(max, parseInt(match[1], 10)) : max;
-    }, 0);
-    const ticketNumber = `INQ-${String(maxTicketNum + 1).padStart(4, '0')}`;
-
-    const inquiry = await Inquiry.create({
+    const inquiry = await createWithTicketNumber({
       firstName,
       lastName,
       businessName,
@@ -73,7 +83,6 @@ exports.createInquiry = async (req, res) => {
       category,
       subject,
       message,
-      ticketNumber,
     });
 
     sendInquiryNotification(inquiry)
@@ -98,7 +107,11 @@ exports.createInquiry = async (req, res) => {
       inquiry,
     });
   } catch (err) {
-    res.status(400).json({error: err.message});
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({error: `Please check these fields: ${Object.keys(err.errors || {}).join(', ')}`});
+    }
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 }
 
@@ -111,7 +124,8 @@ exports.getInquiries = async (req, res) => {
     const inquiries = await Inquiry.find(filter).sort({date: 1});
    res.status(200).json({message: 'Inquiries found', inquiries: inquiries.map(serializeInquiry)});
   } catch (err) {
-    res.status(400).json({error: err.message});
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 };
 
@@ -121,7 +135,8 @@ exports.getInquiryById = async (req, res) => {
     if (!inquiry) return res.status(404).json({error: 'Inquiry not found'});
     res.status(200).json({message: 'Inquiry found', inquiry: serializeInquiry(inquiry)});
   } catch (err) {
-    res.status(400).json({error: err.message});
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 };
 
@@ -133,11 +148,16 @@ exports.updateInquiry = async (req, res) => {
         allowedUpdates[key] = req.body[key];
       }
     }
+    if (req.body && req.body.isRead === true) {
+      const current = await Inquiry.findById(req.params.id, 'readAt').lean();
+      if (current && !current.readAt) allowedUpdates.readAt = new Date();
+    }
     const inquiry = await Inquiry.findByIdAndUpdate(req.params.id, allowedUpdates, {new: true});
     if (!inquiry) return res.status(404).json({error: 'Inquiry not found'});
     res.status(200).json({message: 'Inquiry updated', inquiry});
   } catch (err) {
-    res.status(400).json({error: err.message});
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 };
 
@@ -229,7 +249,8 @@ exports.deleteInquiry = async (req, res) => {
     if (!inquiry) return res.status(404).json({error: 'Inquiry not found'});
     res.status(200).json({message: 'Inquiry deleted', inquiry});
   } catch (err) {
-    res.status(400).json({error: err.message});
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 };
 

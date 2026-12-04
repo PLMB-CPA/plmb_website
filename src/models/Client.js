@@ -12,6 +12,9 @@ const clientSchema = new mongoose.Schema({
     birthday: {type: Date},
     tin: {type: String},
     mustChangePassword: {type: Boolean, default: true},
+    resetTokenHash: {type: String, default: null, select: false},
+    resetTokenExpiresAt: {type: Date, default: null, select: false},
+    resetRequestedAt: {type: Date, default: null, select: false},
 }, {timestamps: true});
 
 const Client = mongoose.model('Client', clientSchema);

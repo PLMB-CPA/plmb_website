@@ -74,6 +74,11 @@ describe('client login form', () => {
     expect(emailBox()).toHaveAttribute('type', 'email');
   });
 
+  it('provides a forgot password link', () => {
+    expect(screen.getByRole('link', { name: 'Forgot Password?' }))
+      .toHaveAttribute('href', '/client/forgot-password');
+  });
+
   // it.fails passes while the bug exists.
   it('inputs have accessible labels (not placeholder only)', () => {
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();

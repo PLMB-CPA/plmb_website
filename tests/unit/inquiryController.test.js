@@ -169,10 +169,11 @@ describe.each([
 });
 
 describe('updateInquiry allow-list', () => {
-  test('only passes the three status flags', async () => {
+  test('only passes the status flags, plus readAt set by the server', async () => {
+    Inquiry.findById.mockReturnValue({ lean: () => Promise.resolve({ readAt: null }) });
     Inquiry.findByIdAndUpdate.mockResolvedValue({});
     await run(c.updateInquiry, { params: { id: ID }, body: { isRead: true, isArchived: false, reply: 'x', email: 'x@y.z' } });
-    expect(Inquiry.findByIdAndUpdate).toHaveBeenCalledWith(ID, { isRead: true, isArchived: false }, { new: true });
+    expect(Inquiry.findByIdAndUpdate).toHaveBeenCalledWith(ID, { isRead: true, isArchived: false, readAt: expect.any(Date) }, { new: true });
   });
 });
 

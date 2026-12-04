@@ -26,6 +26,8 @@ import ClientCreation from './components/admin/ClientCreation';
 import ClientManagement from './components/admin/ClientManagement';
 import EditClient from './components/admin/EditClient';
 import ClientLogin from './components/client/ClientLogin';
+import ClientForgotPassword from './components/client/ClientForgotPassword';
+import ClientResetPassword from './components/client/ClientResetPassword';
 import ClientChangePassword from './components/client/ClientChangePassword.jsx';
 import ClientDashboard from './components/client/ClientDashboard';
 import SubscriberManagement from './components/admin/SubscriberManagement';
@@ -73,6 +75,8 @@ function App() {
       <Route path="/admin/reset-password" element={<ResetPassword />} />
       
       <Route path="/client/login" element={<ClientLogin />} />
+      <Route path="/client/forgot-password" element={<ClientForgotPassword />} />
+      <Route path="/client/reset-password" element={<ClientResetPassword />} />
       <Route path="/client/change-password" element={<ClientChangePassword />} />
 
       <Route path="/client" element={<ClientDashboard />} />
