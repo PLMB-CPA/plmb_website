@@ -12,11 +12,11 @@ function Services(){
                     of your financial statements and strengthen your organizational governance. </p>
                 <ul> 
                     <li><b>Statutory Financial Audits </b>
-                           Comprehensive examination of financial records to ensure full compliance with the Philippine Financial Reporting Standards (PFRS).  </li>
+                           <p> Comprehensive examination of financial records to ensure full compliance with the Philippine Financial Reporting Standards (PFRS). </p></li>
                     <li><b>Technical Standards & Quality Control</b>
-                           Rigorous internal reviews led by our quality control specialists to ensure every audit report seamlessly passes regulatory scrutiny.  </li>
+                           <p> Rigorous internal reviews led by our quality control specialists to ensure every audit report seamlessly passes regulatory scrutiny. </p></li>
                     <li><b>Internal Control Evaluation</b>
-                           Critical assessment of your existing internal workflows to detect compliance gaps, prevent fraud, and mitigate operational risks.  </li>
+                           <p> Critical assessment of your existing internal workflows to detect compliance gaps, prevent fraud, and mitigate operational risks. </p></li>
                 </ul>
             </div>  
             <div className="container">
@@ -25,11 +25,11 @@ function Services(){
                 legally optimizing their tax exposure.</p>
                 <ul>
                 <li><b>Corporate Tax Compliance</b>
-                       Seamless preparation, review, and electronic filing of monthly, quarterly, and annual BIR tax returns.  </li>
+                      <p> Seamless preparation, review, and electronic filing of monthly, quarterly, and annual BIR tax returns.  </p></li>
                 <li><b>Tax Advisory & Planning</b>
-                       Strategic structuring of commercial transactions to minimize tax liabilities and ensure alignment with recent tax reforms.  </li>
+                       <p> Strategic structuring of commercial transactions to minimize tax liabilities and ensure alignment with recent tax reforms. </p></li>
                 <li><b>BIR Audit Defense & Assessment</b>
-                       Expert technical assistance and representation during Bureau of Internal Revenue (BIR) letter of authority (LOA) audits.  </li>
+                       <p> Expert technical assistance and representation during Bureau of Internal Revenue (BIR) letter of authority (LOA) audits. </p></li>
                 </ul>
             </div>
             <div className="container">
@@ -38,11 +38,11 @@ function Services(){
                 management information resource.</p>
                 <ul>
                 <li><b>Business Process Optimization</b>
-                        Designing robust risk management frameworks and internal controls tailored to your specific industry dynamics.  </li>
+                    <p> Designing robust risk management frameworks and internal controls tailored to your specific industry dynamics.  </p></li>
                 <li><b>Financial Performance Analysis</b>
-                        In-depth review of financial health to help management make data-driven, strategic growth decisions.  </li>
+                    <p> In-depth review of financial health to help management make data-driven, strategic growth decisions.  </p></li>
                 <li><b>Corporate Secretarial & Compliance</b>
-                        Assistance with SEC reporting, local business permit renewals, and other statutory corporate maintenance.  </li>
+                    <p> Assistance with SEC reporting, local business permit renewals, and other statutory corporate maintenance.  </p></li>
                 </ul>
             </div>
             </div>
@@ -55,7 +55,7 @@ function Services(){
                 sector insights to deliver tailored solutions. We understand that each industry faces distinct
                 regulatory landscapes, operational hurdles, and tax structures.
                    
-                We proudly provide premium audit, tax, and advisory services to the following sectors across the Philippines:
+                We proudly provide premium audit, tax, and advisory services to the following sectors across the Philippines
                   
                 </p>
                 <div className ="small-container">
