@@ -112,8 +112,16 @@
     font-weight: 600;
 }
 
+/* Return to Main Page and Logout sit together at the foot of the sidebar: the
+   auto margin goes on whichever of them comes first, so Logout still drops to
+   the bottom on pages where the Return link isn't rendered. */
+.client-shell .sidebar-link.return-main,
 .client-shell .sidebar-link.logout {
     margin-top: auto;
+}
+
+.client-shell .sidebar-link.return-main + .sidebar-link.logout {
+    margin-top: 0;
 }
 
 /* MAIN CONTENT */
@@ -292,11 +300,13 @@
     }
 
     .client-shell .sidebar-nav,
+    .client-shell .sidebar .return-main,
     .client-shell .sidebar .logout {
         display: none;
     }
 
     .client-shell .sidebar.open .sidebar-nav,
+    .client-shell .sidebar.open .return-main,
     .client-shell .sidebar.open .logout {
         display: flex;
     }
@@ -305,6 +315,7 @@
         padding-top: 14px;
     }
 
+    .client-shell .sidebar.open .return-main,
     .client-shell .sidebar.open .logout {
         margin-top: 6px;
     }

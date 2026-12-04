@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import './ClientDashboard.css';
-import ReturnLinks from '../layout/ReturnLinks';
 
 function ClientChangePassword() {
     const navigate = useNavigate();
@@ -112,6 +111,13 @@ function ClientChangePassword() {
                         </div>
                     </nav>
 
+                    {!forced && (
+                        <Link to="/" className="sidebar-link return-main" style={{ textDecoration: 'none' }}>
+                            <img className="menu-icon" src="/image/logo.png" alt="" />
+                            <span>Return to Main Page</span>
+                        </Link>
+                    )}
+
                     <button className="sidebar-link logout" onClick={handleLogout}>
                         <img className="menu-icon" src="/image/logout.png" alt="" />
                         <span>Logout</span>
@@ -136,7 +142,6 @@ function ClientChangePassword() {
                         )}
                     </header>
 
-                    {!forced && <ReturnLinks />}
 
                     <div className="page-body">
                         <h1>Change Password</h1>

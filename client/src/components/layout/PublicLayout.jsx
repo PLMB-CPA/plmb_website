@@ -8,6 +8,13 @@ function PublicLayout() {
                 <img id="logo" src="/image/logo.png" alt="Logo" />
                 <h1>Po Lao Marquez Benedictos & Co.</h1>
                 <p>Certified Public Accountants</p>
+                {/* grid mirrors the nav below, so the button lands in the same
+                    column as the last nav item (Contact Us) */}
+                <div className="header-login-row">
+                    <Link to="/client/login" className="header-login">
+                        Client Login
+                    </Link>
+                </div>
             </div>
 
             <nav>
@@ -16,9 +23,6 @@ function PublicLayout() {
                 <NavLink to="/about">About Us</NavLink>
                 <NavLink to="/newsletter">Newsletter</NavLink>
                 <NavLink to="/contact">Contact Us</NavLink>
-                <Link to="/client/login" className="header-login">
-                    Client Login
-                </Link>
             </nav>
 
             <main className="public-main">
