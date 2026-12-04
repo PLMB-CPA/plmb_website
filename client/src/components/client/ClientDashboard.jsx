@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import './ClientDashboard.css';
+import ReturnLinks from '../layout/ReturnLinks';
 
 function ProfileField({ label, value }) {
     return (
@@ -125,6 +126,8 @@ function ClientDashboard() {
                             </div>
                         </div>
                     </header>
+
+                    <ReturnLinks showProfile={false} />
 
                     <div className="page-body">
                         <h1>Dashboard</h1>

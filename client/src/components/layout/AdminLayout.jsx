@@ -3,6 +3,7 @@ import { Outlet, NavLink, useLocation } from "react-router-dom";
 import { saveLastAdminPage } from "../admin/lastAdminPage";
 import useAdminSession from "../admin/useAdminSession";
 import "./AdminLayout.css";
+import ReturnLinks from "./ReturnLinks";
 
 function AdminLayout() {
     // null while checking the login; logged-out visitors get sent to /admin/login
@@ -90,6 +91,10 @@ function AdminLayout() {
                     </aside>
 
                     <main className="main-content">
+                        <ReturnLinks
+                            profileTo="/admin"
+                            showProfile={!["/admin", "/admin/dashboard"].includes(location.pathname)}
+                        />
                         <Outlet context={{ admin, setAdmin, username: admin.username }} />
                     </main>
                 </div>
