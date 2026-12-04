@@ -38,7 +38,11 @@ const remittanceSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Admin',
         required: false 
-    }
+    },
+    statusHistory: [{
+        status: { type: String, enum: Object.values(REMITTANCE_STATUS) },
+        changedAt: { type: Date, default: Date.now }
+    }]
 }, {
     timestamps: true 
 });

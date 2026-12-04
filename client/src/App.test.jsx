@@ -37,6 +37,8 @@ vi.mock('./components/admin/ClientManagement', () => ({ default: () => <p>page:C
 vi.mock('./components/admin/SubscriberManagement', () => ({ default: () => <p>page:SubscriberManagement</p> }));
 vi.mock('./components/admin/TaxRemittanceStatusTracker.jsx', () => ({ default: () => <p>page:TaxRemittanceStatusTracker</p> }));
 vi.mock('./components/client/ClientLogin', () => ({ default: () => <p>page:ClientLogin</p> }));
+vi.mock('./components/client/ClientForgotPassword', () => ({ default: () => <p>page:ClientForgotPassword</p> }));
+vi.mock('./components/client/ClientResetPassword', () => ({ default: () => <p>page:ClientResetPassword</p> }));
 vi.mock('./components/client/ClientChangePassword.jsx', () => ({ default: () => <p>page:ClientChangePassword</p> }));
 vi.mock('./components/client/ClientDashboard', () => ({ default: () => <p>page:ClientDashboard</p> }));
 vi.mock('./components/client/ClientRemittanceTracker', () => ({ default: () => <p>page:ClientRemittanceTracker</p> }));
@@ -69,6 +71,8 @@ describe('App routing', () => {
         ['/admin/clients/new', 'ClientCreation'],
         ['/admin/login', 'Login'],
         ['/client/login', 'ClientLogin'],
+        ['/client/forgot-password', 'ClientForgotPassword'],
+        ['/client/reset-password', 'ClientResetPassword'],
         ['/client/change-password', 'ClientChangePassword'],
         ['/client', 'ClientDashboard'],
         ['/client/remittances', 'ClientRemittanceTracker'],

@@ -7,7 +7,7 @@ function About() {
             <div className="about-intro">
                 <h2>About the Firm</h2>
                 <p>
-                    Po Lao Marquez Benedictos & Co. is a Philippine accounting firm established in 1984 in Quezon City.
+                    Po Lao Marquez Benedictos & Co. is a Philippine accounting firm established in 1988 in Quezon City.
                     We provide audit, tax, and advisory services to a wide range of clients — from publicly listed corporations
                     to small and medium enterprises navigating their first statutory audit.
                 </p> 
@@ -69,7 +69,7 @@ function About() {
                 <h2>Accreditations & Memberships</h2>
                 <div className="accred-list">
                     <span className="accred-pill">
-                    <b>Accreditations</b>
+                    <b>Accreditations (Processing)</b>
                     <ul>
                         <li>Board of Accountancy (BOA)</li>
                         <li>Bureau of Internal Revenue (BIR)</li>

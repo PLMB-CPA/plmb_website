@@ -18,25 +18,27 @@
   padding: 20px;
 }
 .public-layout .header-login {
-  position: absolute;
-  top: 20px;
-  right: 24px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  gap: 15px;
+  /* no vertical padding and an inset "border" keep the button's line box
+     identical to the nav links, so the nav bar height is unchanged */
+  padding: 0 12px;
+  border: none;
+  box-shadow: inset 0 0 0 1px #3D7A40;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: bold;
   color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
   text-decoration: none;
 }
 .public-layout .header-login small {
+  position: static;
+  margin-top: 12px;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.906);
   font-size: 11px;
   font-weight: normal;
 }
@@ -87,6 +89,5 @@
   .public-layout nav { padding: 14px 16px; }
   .public-layout .header-login {
     position: static;
-    margin-top: 12px;
   }
 }

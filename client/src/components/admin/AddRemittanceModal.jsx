@@ -46,11 +46,11 @@ function AddRemittanceModal({ onClose, onSuccess, clients }) {
             if (res.ok) {
                 onSuccess(data.remittance);
             } else {
-                window.alert(data.message || 'Failed to create record');
+                setError(data.message || 'Failed to create record');
             }
         } catch (err) {
             console.error('Error creating record:', err);
-            window.alert('Network error while creating record.');
+            setError('Network error while creating record.');
         }
     };
 

@@ -146,12 +146,14 @@
 
 .subscribers-page .user-info {
     flex: 1.5;
+    min-width: 0;
 }
 
 .subscribers-page .user-info h3 {
     font-size: 16px;
     color: #222;
     margin-bottom: 4px;
+    overflow-wrap: anywhere;
 }
 
 .subscribers-page .user-stat {
@@ -195,10 +197,76 @@
     color: #8a8a8a;
 }
 
-/* Responsive */
+/* Tablet / Narrow Desktop */
+@media (max-width: 960px) {
+    .subscribers-page .user-row {
+        padding: 16px 20px;
+        gap: 14px;
+    }
+
+    .subscribers-page .user-stat {
+        min-width: 100px;
+    }
+}
+
+/* Mobile */
 @media (max-width: 768px) {
-    .subscribers-page .content-header { flex-direction: column; align-items: stretch; }
-    .subscribers-page .manage-search { width: 100%; }
-    .subscribers-page .user-row { flex-wrap: wrap; gap: 12px; }
-    .subscribers-page .user-info { flex: 1 1 100%; }
+    .subscribers-page .dashboard-header {
+        padding: 20px 20px 16px;
+    }
+
+    .subscribers-page .labels {
+        padding-bottom: 0;
+    }
+
+    .subscribers-page .labels h1 {
+        font-size: 26px;
+    }
+
+    .subscribers-page .dashboard-content {
+        padding: 20px;
+    }
+
+    .subscribers-page .content-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .subscribers-page .filter-tabs {
+        flex-wrap: wrap;
+    }
+
+    .subscribers-page .filter-btn {
+        flex: 1;
+        text-align: center;
+        padding: 9px 12px;
+    }
+
+    .subscribers-page .manage-search {
+        width: 100%;
+    }
+
+    .subscribers-page .user-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: 14px 16px;
+        padding: 16px 18px;
+    }
+
+    .subscribers-page .user-info {
+        grid-column: 1 / -1;
+    }
+
+    .subscribers-page .status-badge {
+        grid-column: 1 / -1;
+        justify-self: start;
+        padding: 5px 14px;
+    }
+
+    .subscribers-page .user-stat {
+        min-width: 0;
+    }
 }

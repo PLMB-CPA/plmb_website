@@ -79,6 +79,7 @@ function ClientLogin() {
 
                         <div className="login_action">
                             <button type="submit" id="login_btn">Log-in</button>
+                            <Link to="/client/forgot-password" className="btn">Forgot Password?</Link>
                             <Link to="/" className="btn">Return to Main Page</Link>
                         </div>
                     </div>

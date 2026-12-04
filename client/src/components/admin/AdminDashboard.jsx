@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminHeader from './AdminHeader';
 import './AdminDashboard.css';
+import { formatDuration, inquiryStages, remittanceStages } from '../../util/processingTimes';
 
 function KpiCard({ label, value, accent }) {
     return (
@@ -45,8 +46,28 @@ function AdminDashboard() {
         !inq.isAnswered && !inq.isArchived && inq.isOverdue
     );
     const pendingRemittances = remittances.filter(rem =>
-        rem.status === 'Pending' && rem.dueDate && new Date(rem.dueDate) < now
+        !['Completed', 'Remitted'].includes(rem.status) && rem.dueDate && new Date(rem.dueDate) < now
     );
+
+    const stageRows = [
+        ...inquiries.map(inq => ({
+            key: `inq-${inq._id}`,
+            title: `${inq.businessName || 'Inquiry'} · ${inq.ticketNumber || ''}`.trim(),
+            sub: 'Inquiry',
+            ...inquiryStages(inq, now),
+        })),
+        ...remittances.map(rem => ({
+            key: `rem-${rem._id}`,
+            title: `${rem.client?.firstName ?? ''} ${rem.client?.lastName ?? ''} · ${rem.taxType ?? ''}`.trim(),
+            sub: 'Remittance',
+            ...remittanceStages(rem, now),
+        })),
+    ].slice(0, 20);
+
+    const totalRecords =
+        Object.values(stats?.inquiries?.byStatus || {}).reduce((sum, n) => sum + n, 0) +
+        Object.values(stats?.remittances?.byStatus || {}).reduce((sum, n) => sum + n, 0);
+    const isEmptyDashboard = !!stats && totalRecords === 0;
 
     const avgDisplay = stats?.inquiries?.avgResponseMinutes != null
         ? `${stats.inquiries.avgResponseMinutes} min`
@@ -55,6 +76,10 @@ function AdminDashboard() {
     return (
         <div className="dash-page">
             <AdminHeader title="Dashboard" />
+
+            {isEmptyDashboard && (
+                <p className="dash-attention-empty">No data to show yet. Records will appear here once inquiries or remittances are added.</p>
+            )}
 
             <div className="dash-page-header">
                 <div>
@@ -138,7 +163,7 @@ function AdminDashboard() {
                                         </div>
                                     </div>
                                     <div className="dash-row-right">
-                                        <span className="dash-badge dash-badge--amber">Pending</span>
+                                        <span className="dash-badge dash-badge--amber">{rem.status}</span>
                                         <p className="dash-row-date">Due {new Date(rem.dueDate).toISOString().slice(0, 10)}</p>
                                     </div>
                                 </div>
@@ -146,6 +171,32 @@ function AdminDashboard() {
                         }
                     </div>
 
+                </div>
+
+                <SectionLabel>Time spent in each stage</SectionLabel>
+                <div className="dash-stage-panel">
+                    {stageRows.length === 0
+                        ? <p className="dash-attention-empty">No records yet.</p>
+                        : stageRows.map(row => (
+                            <div key={row.key} className="dash-stage-row">
+                                <div>
+                                    <p className="dash-row-title">{row.title}</p>
+                                    <p className="dash-row-sub">{row.sub}</p>
+                                </div>
+                                <div className="dash-stage-times">
+                                    {row.stages.map((s, i) => (
+                                        <span key={i} className="dash-stage-chip">
+                                            {s.stage}: {s.minutes == null ? '—' : formatDuration(s.minutes)}{s.ongoing ? ' (so far)' : ''}
+                                        </span>
+                                    ))}
+                                    {row.totalMinutes != null && (
+                                        <span className="dash-stage-chip dash-stage-chip--total">Total: {formatDuration(row.totalMinutes)}</span>
+                                    )}
+                                    {row.untracked && <span className="dash-row-sub">Stage history not recorded</span>}
+                                </div>
+                            </div>
+                        ))
+                    }
                 </div>
             </div>
         </div>

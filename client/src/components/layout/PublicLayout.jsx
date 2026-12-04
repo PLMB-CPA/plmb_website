@@ -8,9 +8,6 @@ function PublicLayout() {
                 <img id="logo" src="/image/logo.png" alt="Logo" />
                 <h1>Po Lao Marquez Benedictos & Co.</h1>
                 <p>Certified Public Accountants</p>
-                <Link to="/client/login" className="header-login">
-                    Client Login
-                </Link>
             </div>
 
             <nav>
@@ -19,6 +16,9 @@ function PublicLayout() {
                 <NavLink to="/about">About Us</NavLink>
                 <NavLink to="/newsletter">Newsletter</NavLink>
                 <NavLink to="/contact">Contact Us</NavLink>
+                <Link to="/client/login" className="header-login">
+                    Client Login
+                </Link>
             </nav>
 
             <main className="public-main">
