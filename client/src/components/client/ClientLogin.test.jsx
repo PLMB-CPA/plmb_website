@@ -22,10 +22,16 @@ async function fillAndSubmit(user, { remember = false } = {}) {
   await user.click(loginBtn());
 }
 
-beforeEach(() => {
+// The page asks the server for a live session before it shows the form, so the
+// default stub answers "not signed in" and we wait for the form to appear.
+const loginBody = () =>
+  JSON.parse(fetch.mock.calls.find(([url]) => url === '/api/client/login')[1].body);
+
+beforeEach(async () => {
   vi.clearAllMocks();
-  global.fetch = vi.fn();
+  global.fetch = vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) });
   render(<MemoryRouter><ClientLogin /></MemoryRouter>);
+  await screen.findByPlaceholderText('Email');
 });
 
 describe('client login form', () => {
@@ -36,14 +42,14 @@ describe('client login form', () => {
     await fillAndSubmit(userEvent.setup());
 
     expect(fetch).toHaveBeenCalledWith('/api/client/login', expect.objectContaining({ method: 'POST' }));
-    expect(JSON.parse(fetch.mock.calls[0][1].body))
+    expect(loginBody())
       .toEqual({ email: 'juan@business.com', password: 'Temp-pass_12', remember: false });
   });
 
   it('sends remember: true when Remember Me is ticked', async () => {
     fetch.mockReturnValueOnce(respond({ mustChangePassword: false }));
     await fillAndSubmit(userEvent.setup(), { remember: true });
-    expect(JSON.parse(fetch.mock.calls[0][1].body).remember).toBe(true);
+    expect(loginBody().remember).toBe(true);
   });
 
   // SITUATION: AC1, first login goes to the change password page, later logins to the dashboard.
@@ -72,6 +78,11 @@ describe('client login form', () => {
 
   it('the email box is a real email field', () => {
     expect(emailBox()).toHaveAttribute('type', 'email');
+  });
+
+  it('provides a forgot password link', () => {
+    expect(screen.getByRole('link', { name: 'Forgot Password?' }))
+      .toHaveAttribute('href', '/client/forgot-password');
   });
 
   // it.fails passes while the bug exists.

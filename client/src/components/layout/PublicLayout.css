@@ -17,10 +17,22 @@
   text-align: center;
   padding: 20px;
 }
-.public-layout .header-login {
+.public-layout .header-login-row {
+  /* pinned to the bottom of the header so it doesn't add to the header's
+     height; the 5 equal columns match the nav's, putting the button in the
+     same column as Contact Us */
   position: absolute;
-  top: 20px;
-  right: 24px;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  padding: 0 40px;
+}
+.public-layout .header-login {
+  grid-column: 5;
+  justify-self: center;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -30,12 +42,16 @@
   font-size: 14px;
   font-weight: bold;
   color: rgba(255, 255, 255, 0.85);
-  cursor: not-allowed;
+  cursor: pointer;
+  text-decoration: none;
 }
+
 .public-layout .header-login small {
+  position: static;
+  margin-top: 12px;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.906);
   font-size: 11px;
   font-weight: normal;
 }
@@ -54,13 +70,17 @@
 
 .public-layout nav {
   background: white;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-evenly;
+  /* equal columns (not space-evenly) so each item's centre is predictable and
+     the header button above can line up with one of them */
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   align-items: center;
   gap: 12px;
   padding: 18px 40px;
   box-shadow: 0 3px 12px rgba(0, 0, 0, .08);
+}
+.public-layout nav a {
+  text-align: center;
 }
 .public-layout nav a {
   text-decoration: none;
@@ -83,9 +103,16 @@
 .public-layout .footer a:hover { text-decoration: underline; }
 
 @media (max-width: 600px) {
-  .public-layout nav { padding: 14px 16px; }
-  .public-layout .header-login {
+  .public-layout nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    padding: 14px 16px;
+  }
+  .public-layout .header-login-row {
     position: static;
+    display: block;
+    padding: 0;
     margin-top: 12px;
   }
 }

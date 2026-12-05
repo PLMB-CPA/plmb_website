@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import useRedirectIfSignedIn from '../../util/useRedirectIfSignedIn';
 import '../admin/Login.css';
 
 function ClientLogin() {
@@ -9,6 +10,9 @@ function ClientLogin() {
     const [showPw, setShowPw] = useState(false);
     const [error, setError] = useState('');
     const navigate = useNavigate();
+
+    // already signed in? go straight to the dashboard instead of asking again
+    const checking = useRedirectIfSignedIn('/api/client/me', '/client');
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -36,6 +40,8 @@ function ClientLogin() {
             setError('Could not reach the server.');
         }
     }
+
+    if (checking) return null;
 
     return (
         <div className="login-page">
@@ -73,6 +79,7 @@ function ClientLogin() {
 
                         <div className="login_action">
                             <button type="submit" id="login_btn">Log-in</button>
+                            <Link to="/client/forgot-password" className="btn">Forgot Password?</Link>
                             <Link to="/" className="btn">Return to Main Page</Link>
                         </div>
                     </div>

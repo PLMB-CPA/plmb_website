@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, vi } from 'vitest';
 import NotFound from '../components/public/NotFound';
 import Login from '../components/admin/Login';
 
@@ -17,14 +17,18 @@ describe('Frontend Component Unit Tests', () => {
     expect(homeLink).toHaveAttribute('href', '/');
   });
 
-  test('Login component renders inputs and toggles password visibility', () => {
+  test('Login component renders inputs and toggles password visibility', async () => {
+    // Login now asks /api/admin/me first and only shows the form when there is
+    // no live session, so the first paint is empty until that answer lands.
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
     render(
       <MemoryRouter>
         <Login />
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Admin Sign-In')).toBeInTheDocument();
+    expect(await screen.findByText('Admin Sign-In')).toBeInTheDocument();
     const usernameInput = screen.getByPlaceholderText('Username');
     const passwordInput = screen.getByPlaceholderText('Password');
     expect(usernameInput).toBeInTheDocument();

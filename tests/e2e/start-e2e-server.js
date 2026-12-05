@@ -52,6 +52,13 @@ async function startServer() {
     await Admin.create({ username, password: hashedPassword });
   }
 
+  const recovery = { username: 'recoveryadmin', email: 'recovery-admin@plmb.test' };
+  if (!(await Admin.findOne({ username: recovery.username }))) {
+    await Admin.create({ ...recovery, password: await bcrypt.hash('OldPass#2026', 10) });
+  }
+  
+  process.env.PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
+
   installFakeEmailer();                       
   const app = require('../../src/app');
 

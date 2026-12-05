@@ -1,9 +1,48 @@
 const Inquiry = require('../models/Inquiry');
+const Client = require('../models/Client');
 const {sendInquiryNotification, sendConfirmation, sendReplyEmail} = require('../util/emailer');
 const {isValidInquiryEmail} = require('../util/emailValidator');
 const {verifyTurnstile} = require('../util/turnstile');
 const mongoose = require('mongoose');
 const {inquiryStatus, responseTimeMinutes, isOverdue, serializeInquiry} = require('../util/inquiryMetrics');
+
+// helper function for replyToInquiry
+// Turns a Nodemailer error into a short reason an admin can understand.
+function describeEmailFailure(error) {
+  switch (error && error.code) {
+    case 'EAUTH':
+      return 'the email service could not sign in';
+    case 'ECONNECTION':
+    case 'ETIMEDOUT':
+    case 'ESOCKET':
+    case 'EDNS':
+    case 'ECONNREFUSED':
+    case 'ENOTFOUND':
+    case 'ECONNRESET':
+      return 'the mail server could not be reached';
+    case 'EENVELOPE':
+      return 'the email address was rejected';
+    default:
+      return 'of an unexpected email error'; // fallback for any code not listed above
+  }
+}
+
+async function createWithTicketNumber(fields, attempts = 3) {
+  for (let attempt = 1; ; attempt++) {
+    const existingTickets = await Inquiry.find({}, 'ticketNumber').lean();
+    const maxTicketNum = existingTickets.reduce((max, doc) => {
+      const match = /^INQ-(\d+)$/.exec(doc.ticketNumber || '');
+      return match ? Math.max(max, parseInt(match[1], 10)) : max;
+    }, 0);
+    const ticketNumber = `INQ-${String(maxTicketNum + 1).padStart(4, '0')}`;
+
+    try {
+      return await Inquiry.create({ ...fields, ticketNumber });
+    } catch (err) {
+      if (err.code !== 11000 || attempt >= attempts) throw err;
+    }
+  }
+}
 
 exports.createInquiry = async (req, res) => {
   try {
@@ -34,14 +73,7 @@ exports.createInquiry = async (req, res) => {
       return res.status(400).json({error: emailCheck.reason});
     }
 
-    const existingTickets = await Inquiry.find({}, 'ticketNumber').lean();
-    const maxTicketNum = existingTickets.reduce((max, doc) => {
-      const match = /^INQ-(\d+)$/.exec(doc.ticketNumber || '');
-      return match ? Math.max(max, parseInt(match[1], 10)) : max;
-    }, 0);
-    const ticketNumber = `INQ-${String(maxTicketNum + 1).padStart(4, '0')}`;
-
-    const inquiry = await Inquiry.create({
+    const inquiry = await createWithTicketNumber({
       firstName,
       lastName,
       businessName,
@@ -51,7 +83,6 @@ exports.createInquiry = async (req, res) => {
       category,
       subject,
       message,
-      ticketNumber,
     });
 
     sendInquiryNotification(inquiry)
@@ -76,7 +107,11 @@ exports.createInquiry = async (req, res) => {
       inquiry,
     });
   } catch (err) {
-    res.status(400).json({error: err.message});
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({error: `Please check these fields: ${Object.keys(err.errors || {}).join(', ')}`});
+    }
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 }
 
@@ -89,7 +124,8 @@ exports.getInquiries = async (req, res) => {
     const inquiries = await Inquiry.find(filter).sort({date: 1});
    res.status(200).json({message: 'Inquiries found', inquiries: inquiries.map(serializeInquiry)});
   } catch (err) {
-    res.status(400).json({error: err.message});
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 };
 
@@ -99,7 +135,8 @@ exports.getInquiryById = async (req, res) => {
     if (!inquiry) return res.status(404).json({error: 'Inquiry not found'});
     res.status(200).json({message: 'Inquiry found', inquiry: serializeInquiry(inquiry)});
   } catch (err) {
-    res.status(400).json({error: err.message});
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 };
 
@@ -111,11 +148,16 @@ exports.updateInquiry = async (req, res) => {
         allowedUpdates[key] = req.body[key];
       }
     }
+    if (req.body && req.body.isRead === true) {
+      const current = await Inquiry.findById(req.params.id, 'readAt').lean();
+      if (current && !current.readAt) allowedUpdates.readAt = new Date();
+    }
     const inquiry = await Inquiry.findByIdAndUpdate(req.params.id, allowedUpdates, {new: true});
     if (!inquiry) return res.status(404).json({error: 'Inquiry not found'});
     res.status(200).json({message: 'Inquiry updated', inquiry});
   } catch (err) {
-    res.status(400).json({error: err.message});
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 };
 
@@ -155,27 +197,40 @@ exports.replyToInquiry = async (req, res) => {
         error: 'This inquiry already has a sent reply.'
       });
     }
-    await sendReplyEmail(inquiry, reply.trim());
-
+    
+    const trimmedReply = reply.trim();
     const repliedAt = new Date();
 
-    inquiry.reply = reply.trim();
+    inquiry.reply = trimmedReply;
     inquiry.repliedAt = repliedAt;
-
     inquiry.responseTimeMinutes = Math.max(
       0,
       Math.round(
         (repliedAt - inquiry.date) / 60000
       )
     );
-
     inquiry.isAnswered = true;
     inquiry.status = 'answered';
 
     await inquiry.save();
 
+    let emailNotificationFailed = false;
+    let emailFailureReason = null;
+    try {
+        await sendReplyEmail(inquiry, trimmedReply);
+    } catch (emailError) {
+      console.error('Reply email failed: ', emailError);
+      emailFailureReason = describeEmailFailure(emailError);
+      emailNotificationFailed = true; // record the failure
+      inquiry.emailNotificationFailed = true;
+      await inquiry.save();
+    }
+
     return res.status(200).json({
-      message: 'Reply sent successfully.',
+      message: emailNotificationFailed
+        ? `Reply saved, but the email could not be sent because ${emailFailureReason}.`
+        : 'Reply sent successfully.',
+      emailNotificationFailed,
       inquiry: serializeInquiry(inquiry)
     });
 
@@ -194,7 +249,8 @@ exports.deleteInquiry = async (req, res) => {
     if (!inquiry) return res.status(404).json({error: 'Inquiry not found'});
     res.status(200).json({message: 'Inquiry deleted', inquiry});
   } catch (err) {
-    res.status(400).json({error: err.message});
+    console.error(err);
+    res.status(400).json({error: 'Something went wrong. Please try again.'});
   }
 };
 
@@ -260,5 +316,28 @@ exports.getInquiryStats = async (req, res) => {
     return res.status(500).json({
       error: 'Unable to retrieve inquiry statistics.'
     });
+  }
+};
+
+exports.getClientInquiries = async (req, res) => {
+  try {
+    // identify the client from the session to prevent IDOR
+    const client = await Client.findById(req.session.clientId).select('email');
+    if (!client) {
+      return res.status(401).json({error: 'Unauthorized.'});
+    }
+
+    // Inquiries store only an email, not a client id, so match on email.
+    // collation makes the email comparison case-insentive
+    const inquiries = await Inquiry.find({email: client.email})
+      .collation({locale: 'en', strength: 2})
+      .select('ticketNumber subject message date reply repliedAt isAnswered')
+      .sort({date: -1}) // newest first
+      .lean(); // plain objects, faster and enough for read-only data
+
+    return res.status(200).json({inquiries});
+  } catch (error) {
+    console.error('Client inquiries error:', error);
+    return res.status(500).json({error: 'Failed to load your inquiries.'});
   }
 };

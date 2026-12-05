@@ -174,3 +174,34 @@ test.describe('F10b · Reply to Client Inquiries Admin UI', () => {
     expect(consoleErrors).toEqual([]);
   });
 });
+
+test.describe('F10 · checks against the real backend', () => {
+  test('AC3: reply stays saved and marked when the email fails', async ({ page }) => {
+    await loginAsAdmin(page);
+    const inquiry = await createInquiry(page);
+    await page.request.post('/__e2e/fail-next-email?fn=sendReplyEmail');
+
+    await page.goto(`/admin/inquiries/${inquiry._id}`);
+    await page.getByLabel('Reply to Client').fill('Reply kept after email failure.');
+    await page.getByRole('button', { name: 'Send Reply' }).click();
+    await expect(page.getByRole('alert')).toContainText('Reply saved, but the email could not be sent');
+
+    await page.reload();
+    await expect(page.getByText('Reply kept after email failure.')).toBeVisible();
+    await expect(page.getByText('Email not sent')).toBeVisible();
+    await expect(page.getByText('Replied At:')).toBeVisible();
+  });
+
+  test('AC4: a logged-out visitor cannot view or reply', async ({ page }) => {
+    const inquiry = await createInquiry(page);
+
+    await page.goto(`/admin/inquiries/${inquiry._id}`);
+    await expect(page).toHaveURL(/\/admin\/login/);
+    await expect(page.getByText(inquiry.subject)).toHaveCount(0);
+
+    const res = await page.request.post(`/api/inquiries/${inquiry._id}/reply`, {
+      data: { reply: 'Not allowed' },
+    });
+    expect([401, 403]).toContain(res.status());
+  });
+});

@@ -315,3 +315,14 @@
     .manage-page .admin-list .user-info { min-width: 0; flex: 1; overflow-wrap: anywhere; }
     .manage-page .admin-list .status { flex: 0 0 auto; min-width: 0; margin: 0; }
 }
+
+.manage-page .edit-client-btn {
+    margin-left: 16px;
+    padding: 8px 14px;
+    border: 1px solid #255f20;
+    border-radius: 10px;
+    background: #fff;
+    color: #255f20;
+    font-weight: 600;
+    cursor: pointer;
+}

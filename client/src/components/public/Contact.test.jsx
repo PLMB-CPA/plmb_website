@@ -164,8 +164,4 @@ describe('contact (send inquiry) page', () => {
     expect(await screen.findByText('Could not reach the server. Please try again later.')).toBeInTheDocument();
     expect(firstName()).toHaveValue('Juan');
   });
-
-  // NOT in the F05 acceptance criteria.
-  it.todo('suggestion: hide raw database errors (e.g. "Inquiry validation failed...") behind a friendly message');
-  it.todo('suggestion: disable the submit button and show "Sending..." while the request is in flight (stops double submits)');
 });
